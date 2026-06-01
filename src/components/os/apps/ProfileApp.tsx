@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { personalInfo, skills } from "@/data/portfolio";
+import { personalInfo, skills, timeline } from "@/data/portfolio";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
-import { ChevronRight, Clock, Folder, Star, Tag, HardDrive, User, Code, BarChart3 } from "lucide-react";
-import { GitHubStats } from "@/components/os/GitHubStats";
+import { ChevronRight, Clock, Star, Tag, HardDrive, User, Code, BarChart3, FolderGit2, Zap } from "lucide-react";
+import { GitHubStats, useGitHubStats } from "@/components/os/GitHubStats";
 
 const catColors: Record<string, string> = {
   Languages: "bg-[#7C3AED]/15 text-[#7C3AED]", Frontend: "bg-[#E11D48]/15 text-[#E11D48]",
@@ -18,6 +18,7 @@ const catColors: Record<string, string> = {
 export function ProfileApp() {
   const [tab, setTab] = useState("profil");
   const { ref: containerRef, compact } = useContainerWidth();
+  const github = useGitHubStats();
 
   const sidebarItems = [
     { section: "Favoris", items: [
@@ -159,20 +160,25 @@ export function ProfileApp() {
           {tab === "stats" && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3 mb-6">
-                {[
-                  { val: "6", label: "Projets", icon: <Folder size={18} />, color: "text-[#7C3AED] bg-[#7C3AED]/10" },
-                  { val: "30+", label: "Technologies", icon: <Code size={18} />, color: "text-[#E11D48] bg-[#E11D48]/10" },
-                  { val: "3 ans", label: "Expérience", icon: <Clock size={18} />, color: "text-[#EA580C] bg-[#EA580C]/10" },
-                  { val: "4", label: "Certifications", icon: <Star size={18} />, color: "text-[#059669] bg-[#059669]/10" },
-                ].map((s) => (
+                {(() => {
+                  const firstExpYear = Math.min(...timeline.filter(t => t.type === "experience").map(e => parseInt(e.year)));
+                  const expYears = new Date().getFullYear() - firstExpYear;
+                  const fmt = (n?: number) => (typeof n === "number" ? String(n) : "—");
+                  return [
+                    { val: fmt(github?.stats.publicRepos), label: "Repositories", icon: <FolderGit2 size={18} />, color: "text-[#7C3AED] bg-[#7C3AED]/10" },
+                    { val: fmt(github?.stats.totalStars), label: "Stars", icon: <Star size={18} />, color: "text-[#EAB308] bg-[#EAB308]/10" },
+                    { val: fmt(github?.totalContributions), label: "Contributions (an)", icon: <Zap size={18} />, color: "text-[#22C55E] bg-[#22C55E]/10" },
+                    { val: `${expYears} ans`, label: "Expérience", icon: <Clock size={18} />, color: "text-[#EA580C] bg-[#EA580C]/10" },
+                  ];
+                })().map((s) => (
                   <div key={s.label} className="bg-white/[0.03] rounded-xl border border-white/[0.06] p-5 text-center">
                     <div className={`w-10 h-10 rounded-xl ${s.color} flex items-center justify-center mx-auto mb-3`}>{s.icon}</div>
-                    <p className="text-3xl font-black text-white">{s.val}</p>
+                    <p className="text-3xl font-black text-white tabular-nums">{s.val}</p>
                     <p className="text-[11px] text-white/30 font-medium mt-1">{s.label}</p>
                   </div>
                 ))}
               </div>
-              <GitHubStats />
+              <GitHubStats data={github} />
             </div>
           )}
         </div>

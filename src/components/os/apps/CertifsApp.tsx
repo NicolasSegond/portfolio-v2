@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { certifications } from "@/data/portfolio";
-import { Search, SlidersHorizontal, Grid3x3, LayoutList, Heart } from "lucide-react";
+import { Search, SlidersHorizontal, Grid3x3, LayoutList, Heart, Award } from "lucide-react";
 import { useState } from "react";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
 
@@ -58,20 +58,31 @@ export function CertifsApp() {
         {/* Photos grid / list */}
         <div className="flex-1 overflow-y-auto win-scroll p-4">
           {view === "grid" ? (
-            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}>
+            <div className="max-w-3xl mx-auto grid gap-4 p-1" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
               {certifications.map((c) => (
-                <div key={c.name} className="group cursor-pointer">
-                  <div className="relative aspect-[4/3] rounded-lg overflow-hidden border border-white/[0.06] group-hover:border-[#3B82F6]/40 transition-all">
-                    <Image src={c.image} alt={c.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="200px" />
+                <div key={c.name} className="group cursor-pointer bg-white/[0.03] rounded-2xl border border-white/[0.06] overflow-hidden hover:border-[#3B82F6]/40 hover:bg-white/[0.05] transition-all">
+                  <div className="relative aspect-[4/3] overflow-hidden">
+                    <Image src={c.image} alt={c.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="280px" />
+                    {/* Source badge */}
+                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/40 backdrop-blur-md text-[10px] font-medium text-white/80 border border-white/10">
+                      {c.source}
+                    </span>
                     {/* Hover overlay */}
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                      <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/10 backdrop-blur-md rounded-lg px-3 py-1.5 text-[11px] text-white font-medium">
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center">
+                      <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/15 backdrop-blur-md rounded-lg px-3.5 py-1.5 text-[11px] text-white font-medium border border-white/10">
                         Voir
                       </div>
                     </div>
                   </div>
-                  <p className="text-[12px] font-semibold text-white/70 mt-2 truncate">{c.name}</p>
-                  <p className="text-[10px] text-white/25">{c.source}</p>
+                  <div className="px-3.5 py-3 flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-lg bg-[#3B82F6]/15 flex items-center justify-center shrink-0">
+                      <Award size={14} className="text-[#60A5FA]" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold text-white/80 truncate">{c.name}</p>
+                      <p className="text-[10px] text-white/30 truncate">{c.source}</p>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>

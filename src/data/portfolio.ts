@@ -59,14 +59,14 @@ export const timeline = [
     year: "2023 — 2026",
     title: "Développeur Fullstack — Topo Marketing Group",
     location: "Villeneuve-d'Ascq",
-    description: "Création de Dynamic Reports, maintenance et évolution d'applications en production, gestion de projets, recueil de besoins clients, mise en place d'architectures microservices, CI/CD, monitoring.",
+    description: "Création de Dynamic Reports, maintenance et évolution d'applications en production, gestion de projets, recueil de besoins clients, CI/CD, monitoring.",
     type: "experience" as const,
   },
   {
     year: "2024 — 2026",
     title: "Mastère MAALSI",
     location: "CESI — en alternance chez Topo Marketing Group",
-    description: "Manager en Architecture et Applications Logicielles des Systèmes d'Information. Bac+5 en alternance. Architecture logicielle, management SI, sécurité, DevOps.",
+    description: "Manager en Architecture et Applications Logicielles des Systèmes d'Information. Bac+5 en alternance. Architecture logicielle (Micro-service...), management SI, sécurité, DevOps.",
     type: "formation" as const,
   },
 ];
