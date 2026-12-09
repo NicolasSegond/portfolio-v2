@@ -30,11 +30,11 @@ export function Notification() {
               boxShadow: "0 12px 40px rgba(0,0,0,0.4), 0 0 0 0.5px rgba(0,0,0,0.3)",
             }}
           >
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#7C3AED] to-[#EC4899] flex items-center justify-center shrink-0 text-white text-[16px] font-black">N</div>
+            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-accent to-[#EC4899] flex items-center justify-center shrink-0 text-white text-[16px] font-black">N</div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between mb-0.5">
                 <span className="text-[12px] font-semibold text-white/80">Portfolio</span>
-                <span className="text-[10px] text-white/25">maintenant</span>
+                <span className="text-[10px] text-white/50">maintenant</span>
               </div>
               <p className="text-[12px] text-white/50 leading-snug">Bienvenue ! Explore le dock en bas pour découvrir mon parcours, mes projets et me contacter.</p>
             </div>

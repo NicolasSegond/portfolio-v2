@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { personalInfo } from "@/data/portfolio";
 
-const USERNAME = "NicolasSegond";
+const USERNAME = personalInfo.github.replace("https://github.com/", "");
 const TOKEN = process.env.GITHUB_TOKEN;
 
 const QUERY = `
@@ -28,7 +29,27 @@ query($login: String!) {
   }
 }`;
 
-const LEVEL_MAP: Record<string, number> = {
+type ContributionLevel = "NONE" | "FIRST_QUARTILE" | "SECOND_QUARTILE" | "THIRD_QUARTILE" | "FOURTH_QUARTILE";
+
+type GraphQLResponse = {
+  data?: {
+    user: {
+      repositories: {
+        totalCount: number;
+        nodes: { stargazerCount: number; primaryLanguage: { name: string } | null }[];
+      };
+      contributionsCollection: {
+        contributionCalendar: {
+          totalContributions: number;
+          weeks: { contributionDays: { date: string; contributionCount: number; contributionLevel: ContributionLevel }[] }[];
+        };
+      };
+    } | null;
+  };
+  errors?: { message: string }[];
+};
+
+const LEVEL_MAP: Record<ContributionLevel, number> = {
   NONE: 0,
   FIRST_QUARTILE: 1,
   SECOND_QUARTILE: 2,
@@ -55,16 +76,20 @@ export async function GET() {
       return NextResponse.json({ error: "GitHub API error" }, { status: res.status });
     }
 
-    const { data } = await res.json();
-    const user = data.user;
+    // GraphQL reports errors (bad token scope, unknown user…) with a 200 status
+    const { data, errors } = (await res.json()) as GraphQLResponse;
+    const user = data?.user;
+    if (errors?.length || !user) {
+      return NextResponse.json({ error: "GitHub API error" }, { status: 502 });
+    }
 
     // Stats
     const repos = user.repositories.nodes;
     const publicRepos = user.repositories.totalCount;
-    const totalStars = repos.reduce((sum: number, r: any) => sum + (r.stargazerCount || 0), 0);
+    const totalStars = repos.reduce((sum, r) => sum + (r.stargazerCount || 0), 0);
 
     const langMap: Record<string, number> = {};
-    repos.forEach((r: any) => {
+    repos.forEach((r) => {
       if (r.primaryLanguage?.name) {
         langMap[r.primaryLanguage.name] = (langMap[r.primaryLanguage.name] || 0) + 1;
       }
@@ -77,8 +102,8 @@ export async function GET() {
 
     // Contributions
     const calendar = user.contributionsCollection.contributionCalendar;
-    const contributions = calendar.weeks.flatMap((w: any) =>
-      w.contributionDays.map((d: any) => ({
+    const contributions = calendar.weeks.flatMap((w) =>
+      w.contributionDays.map((d) => ({
         date: d.date,
         count: d.contributionCount,
         level: LEVEL_MAP[d.contributionLevel] ?? 0,

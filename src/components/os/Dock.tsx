@@ -76,25 +76,6 @@ function TerminalIcon() {
   );
 }
 
-/* Mail — blue gradient with white envelope */
-function MailIcon() {
-  return (
-    <svg viewBox="0 0 120 120" className="w-full h-full">
-      <defs>
-        <linearGradient id="mail-bg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#5ac8fa" />
-          <stop offset="100%" stopColor="#007aff" />
-        </linearGradient>
-      </defs>
-      <path d={squircle} fill="url(#mail-bg)" />
-      {/* Envelope body */}
-      <rect x="22" y="38" width="76" height="48" rx="5" fill="white" />
-      {/* Envelope flap */}
-      <path d="M22 42l38 26 38-26" stroke="#007aff" strokeWidth="2" fill="none" strokeLinejoin="round" opacity="0.4" />
-    </svg>
-  );
-}
-
 /* Messages — green bubble */
 function MessagesIcon() {
   return (
@@ -224,6 +205,8 @@ export function Dock({ openApps, onOpen, isMobile, activeApp }: { openApps: AppI
             return (
               <motion.button
                 key={app.id}
+                aria-label={app.label}
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => {
                   if (app.id === "cv") { window.open("/CV.pdf", "_blank"); return; }
                   onOpen(app.id as AppId);
@@ -265,6 +248,7 @@ export function Dock({ openApps, onOpen, isMobile, activeApp }: { openApps: AppI
         {apps.map((app) => (
           <motion.button
             key={app.id}
+            aria-label={app.label}
             onClick={() => {
               if (app.id === "cv") { window.open("/CV.pdf", "_blank"); return; }
               onOpen(app.id as AppId);

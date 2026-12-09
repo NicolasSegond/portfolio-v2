@@ -9,7 +9,7 @@ import { ChevronRight, Clock, Star, Tag, HardDrive, User, Code, BarChart3, Folde
 import { GitHubStats, useGitHubStats } from "@/components/os/GitHubStats";
 
 const catColors: Record<string, string> = {
-  Languages: "bg-[#7C3AED]/15 text-[#7C3AED]", Frontend: "bg-[#E11D48]/15 text-[#E11D48]",
+  Languages: "bg-accent/15 text-accent", Frontend: "bg-[#E11D48]/15 text-[#E11D48]",
   Backend: "bg-[#EA580C]/15 text-[#EA580C]", Data: "bg-[#0284C7]/15 text-[#0284C7]",
   DevOps: "bg-[#059669]/15 text-[#059669]", "Infra & Auth": "bg-[#06B6D4]/15 text-[#06B6D4]",
   Monitoring: "bg-[#EC4899]/15 text-[#EC4899]", Outils: "bg-[#EAB308]/15 text-[#EAB308]",
@@ -38,24 +38,22 @@ export function ProfileApp() {
       {!compact && <div className="w-[180px] shrink-0 bg-[#1a1a28]/80 border-r border-white/[0.06] py-2 flex flex-col overflow-y-auto">
         {sidebarItems.map((group) => (
           <div key={group.section} className="mb-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-white/20 px-4 mb-1">{group.section}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-white/50 px-4 mb-1">{group.section}</p>
             {group.items.map((item) => {
-              const isLink = "href" in item && item.href;
               const isActive = tab === item.id;
-              const El = isLink ? "a" : "button";
-              const props = isLink ? { href: (item as {href: string}).href, target: "_blank", rel: "noopener noreferrer" } : { onClick: () => setTab(item.id) };
-              return (
-                <El key={item.id} {...(props as any)} className={`w-full flex items-center gap-2 px-4 py-[5px] text-[12px] transition-all ${isActive ? "bg-[#3B82F6]/20 text-white font-medium" : "text-white/50 hover:bg-white/[0.04]"}`}>
-                  {item.icon}
-                  <span className="truncate">{item.label}</span>
-                </El>
+              const className = `w-full flex items-center gap-2 px-4 py-[5px] text-[12px] transition-all ${isActive ? "bg-[#3B82F6]/20 text-white font-medium" : "text-white/50 hover:bg-white/[0.04]"}`;
+              const content = (<>{item.icon}<span className="truncate">{item.label}</span></>);
+              return "href" in item && item.href ? (
+                <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" className={className}>{content}</a>
+              ) : (
+                <button key={item.id} onClick={() => setTab(item.id)} aria-current={isActive ? "page" : undefined} className={className}>{content}</button>
               );
             })}
           </div>
         ))}
         {/* Disk info — Finder style */}
         <div className="mt-auto px-4 py-3 border-t border-white/[0.04]">
-          <div className="flex items-center gap-2 text-white/20">
+          <div className="flex items-center gap-2 text-white/50">
             <HardDrive size={12} />
             <span className="text-[10px]">Macintosh HD</span>
           </div>
@@ -65,14 +63,14 @@ export function ProfileApp() {
       {/* Toolbar */}
       <div className="flex-1 flex flex-col">
         <div className="flex items-center gap-2 px-4 py-[6px] bg-[#28283c]/50 border-b border-white/[0.06] shrink-0">
-          <div className="flex items-center gap-1 text-white/30 text-[12px]">
+          <div className="flex items-center gap-1 text-white/55 text-[12px]">
             <ChevronRight size={12} />
             <span className="text-white/60 font-medium">{tab === "profil" ? "À propos" : tab === "skills" ? "Compétences" : "Statistiques"}</span>
           </div>
           <div className="flex-1" />
           <div className="flex items-center gap-1 bg-white/[0.06] rounded-md px-2 py-1">
             <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5"/><path d="M10.5 10.5L14.5 14.5" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" strokeLinecap="round"/></svg>
-            <span className="text-[11px] text-white/25">Rechercher</span>
+            <span className="text-[11px] text-white/50">Rechercher</span>
           </div>
         </div>
 
@@ -83,7 +81,7 @@ export function ProfileApp() {
               { id: "skills", label: "Compétences" },
               { id: "stats", label: "Statistiques" },
             ].map((t) => (
-              <button key={t.id} onClick={() => setTab(t.id)} className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all ${tab === t.id ? "bg-[#3B82F6]/20 text-white" : "text-white/40"}`}>
+              <button key={t.id} onClick={() => setTab(t.id)} className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all ${tab === t.id ? "bg-[#3B82F6]/20 text-white" : "text-white/55"}`}>
                 {t.label}
               </button>
             ))}
@@ -97,16 +95,16 @@ export function ProfileApp() {
               {/* Card profil style Finder preview */}
               <div className="bg-[#232338] rounded-2xl border border-white/[0.06] p-6 mb-6 flex flex-col sm:flex-row items-center sm:items-center gap-4 sm:gap-6">
                 <div className="relative shrink-0">
-                  <div className="absolute -inset-1.5 bg-gradient-to-br from-[#7C3AED] via-[#EC4899] to-[#EA580C] rounded-full blur-md opacity-30" />
+                  <div className="absolute -inset-1.5 bg-gradient-to-br from-accent via-[#EC4899] to-[#EA580C] rounded-full blur-md opacity-30" />
                   <Image src={personalInfo.photo} alt={personalInfo.name} width={96} height={96} className="relative rounded-full w-20 h-20 sm:w-24 sm:h-24 object-cover border-2 border-white/10" />
                 </div>
                 <div className="min-w-0 text-center sm:text-left">
                   <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">{personalInfo.name}</h1>
-                  <p className="text-white/40 font-medium text-base sm:text-lg">{personalInfo.title}</p>
+                  <p className="text-white/55 font-medium text-base sm:text-lg">{personalInfo.title}</p>
                   <div className="flex items-center gap-2 sm:gap-3 mt-2 flex-wrap justify-center sm:justify-start">
                     <span className="text-[11px] sm:text-[12px] text-[#22C55E] font-semibold">● Disponible septembre 2026</span>
-                    <span className="text-white/15 hidden sm:inline">|</span>
-                    <span className="text-[11px] sm:text-[12px] text-white/30">Bac+5 MAALSI @ CESI</span>
+                    <span className="text-white/50 hidden sm:inline">|</span>
+                    <span className="text-[11px] sm:text-[12px] text-white/55">Bac+5 MAALSI @ CESI</span>
                   </div>
                   <a href={`mailto:${personalInfo.email}`} className="text-[11px] sm:text-[12px] text-[#60A5FA] hover:text-[#93C5FD] transition-colors mt-1 inline-block">{personalInfo.email}</a>
                   <div className="flex items-center gap-2 mt-3 flex-wrap justify-center sm:justify-start">
@@ -132,7 +130,7 @@ export function ProfileApp() {
                   { label: "Spécialités", value: "Dynamic Reports · Microservices · CI/CD · DevOps" },
                 ].map((row) => (
                   <div key={row.label} className="flex gap-4 px-4 py-3">
-                    <span className="text-[12px] text-white/40 font-medium w-24 shrink-0 text-right">{row.label}</span>
+                    <span className="text-[12px] text-white/55 font-medium w-24 shrink-0 text-right">{row.label}</span>
                     <span className="text-[13px] text-white/60 leading-relaxed">{row.value}</span>
                   </div>
                 ))}
@@ -145,7 +143,7 @@ export function ProfileApp() {
               {Object.entries(skills).map(([cat, items]) => (
                 <div key={cat} className="bg-white/[0.03] rounded-xl border border-white/[0.06] overflow-hidden">
                   <div className="px-4 py-2.5 bg-white/[0.02] border-b border-white/[0.04]">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/30">{cat}</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/55">{cat}</p>
                   </div>
                   <div className="p-3 flex flex-wrap gap-2">
                     {items.map((s) => (
@@ -165,7 +163,7 @@ export function ProfileApp() {
                   const expYears = new Date().getFullYear() - firstExpYear;
                   const fmt = (n?: number) => (typeof n === "number" ? String(n) : "—");
                   return [
-                    { val: fmt(github?.stats.publicRepos), label: "Repositories", icon: <FolderGit2 size={18} />, color: "text-[#7C3AED] bg-[#7C3AED]/10" },
+                    { val: fmt(github?.stats.publicRepos), label: "Repositories", icon: <FolderGit2 size={18} />, color: "text-accent bg-accent/10" },
                     { val: fmt(github?.stats.totalStars), label: "Stars", icon: <Star size={18} />, color: "text-[#EAB308] bg-[#EAB308]/10" },
                     { val: fmt(github?.totalContributions), label: "Contributions (an)", icon: <Zap size={18} />, color: "text-[#22C55E] bg-[#22C55E]/10" },
                     { val: `${expYears} ans`, label: "Expérience", icon: <Clock size={18} />, color: "text-[#EA580C] bg-[#EA580C]/10" },
@@ -174,7 +172,7 @@ export function ProfileApp() {
                   <div key={s.label} className="bg-white/[0.03] rounded-xl border border-white/[0.06] p-5 text-center">
                     <div className={`w-10 h-10 rounded-xl ${s.color} flex items-center justify-center mx-auto mb-3`}>{s.icon}</div>
                     <p className="text-3xl font-black text-white tabular-nums">{s.val}</p>
-                    <p className="text-[11px] text-white/30 font-medium mt-1">{s.label}</p>
+                    <p className="text-[11px] text-white/55 font-medium mt-1">{s.label}</p>
                   </div>
                 ))}
               </div>

@@ -1,15 +1,18 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useRef, useState, useCallback, useLayoutEffect } from "react";
 import { MOBILE_TAB_BAR_H } from "./Dock";
 
 const MENUBAR_H = 25;
-const DOCK_H = 90;
 
 type Props = {
   id: string;
   isMobile: boolean;
+  /** Owned by Desktop (single source of truth); always true on mobile. */
+  maximized: boolean;
+  /** Whether this is the front-most window (drives the macOS active/inactive look). */
+  focused: boolean;
   title: string;
   icon: React.ReactNode;
   children: React.ReactNode;
@@ -18,12 +21,14 @@ type Props = {
   onFocus: () => void;
   onClose: () => void;
   onMinimize: () => void;
-  onMaximizeChange?: (maximized: boolean) => void;
+  onMaximizeChange: (maximized: boolean) => void;
 };
 
 export function Window({
   id,
   isMobile,
+  maximized,
+  focused,
   title,
   icon,
   children,
@@ -34,30 +39,22 @@ export function Window({
   onMinimize,
   onMaximizeChange,
 }: Props) {
-  const [maximized, setMaximized] = useState(false);
   const [size, setSize] = useState(defaultSize);
   const [pos, setPos] = useState({ x: 0, y: MENUBAR_H });
-  const initialized = useRef(false);
 
-  useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-    const x = Math.max(0, (window.innerWidth - defaultSize.w) / 2);
-    const y = Math.max(MENUBAR_H, (window.innerHeight - defaultSize.h) / 2);
-    setPos({ x, y });
+  // Center the window once mounted. The viewport size is only known on the client, so this
+  // can't be the initial state without a server/client hydration mismatch (the profile window
+  // is server-rendered). Layout effect = applied before paint, so no visible jump.
+  useLayoutEffect(() => {
+    setPos({
+      x: Math.max(0, (window.innerWidth - defaultSize.w) / 2),
+      y: Math.max(MENUBAR_H, (window.innerHeight - defaultSize.h) / 2),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once, on mount only
   }, []);
   const dragStart = useRef({ mx: 0, my: 0, px: 0, py: 0 });
-  const resizeStart = useRef({ mx: 0, my: 0, w: 0, h: 0 });
-  const [focused, setFocused] = useState(true);
-  const preMax = useRef({ pos: { x: 0, y: 0 }, size: { w: 0, h: 0 } });
-
-  useEffect(() => {
-    if (isMobile && !maximized) {
-      setMaximized(true);
-      onMaximizeChange?.(true);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMobile]);
+  // Sensible fallback in case the window was never maximized from the desktop (e.g. opened on mobile)
+  const preMax = useRef({ pos: { x: 40, y: MENUBAR_H + 20 }, size: defaultSize });
 
   const onDragStart = useCallback(
     (e: React.PointerEvent) => {
@@ -159,8 +156,7 @@ export function Window({
       setPos(preMax.current.pos);
       setSize(preMax.current.size);
     }
-    setMaximized(next);
-    onMaximizeChange?.(next);
+    onMaximizeChange(next);
   };
 
   const bottomInset = isMobile ? MOBILE_TAB_BAR_H : 0;
@@ -177,7 +173,7 @@ export function Window({
       transition={{ type: "spring", damping: 28, stiffness: 300, mass: 0.6 }}
       style={{ ...style, boxShadow: maximized ? "none" : "0 22px 45px rgba(0,0,0,0.40), 0 0 0 0.5px rgba(0,0,0,0.55)" }}
       className="flex flex-col overflow-hidden"
-      onPointerDown={() => { onFocus(); setFocused(true); }}
+      onPointerDown={onFocus}
     >
       {isMobile ? (
         <div
@@ -185,7 +181,7 @@ export function Window({
           style={{ background: "linear-gradient(to bottom, #3c3c4a, #333342)", borderBottom: "0.5px solid rgba(0,0,0,0.4)" }}
         >
           <div className="flex items-center gap-[6px]">
-            <span className="text-white/25" style={{ fontSize: 11 }}>{icon}</span>
+            <span className="text-white/50" style={{ fontSize: 11 }}>{icon}</span>
             <span className="text-[12px] text-white/50 truncate max-w-[250px]" style={{ fontWeight: 500 }}>{title}</span>
           </div>
         </div>
@@ -197,19 +193,19 @@ export function Window({
           onDoubleClick={toggleMaximize}
         >
           <div className="flex items-center ml-[7px] gap-[8px]" onPointerDown={(e) => e.stopPropagation()}>
-            <button onClick={onClose} className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#ed6a5f" : "#ddd", border: `0.5px solid ${focused ? "#e24b41" : "#d1d0d2"}` }}>
+            <button onClick={onClose} aria-label="Fermer la fenêtre" className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#ed6a5f" : "#ddd", border: `0.5px solid ${focused ? "#e24b41" : "#d1d0d2"}` }}>
               <svg width="6" height="6" viewBox="0 0 6 6" className="opacity-0 group-hover:opacity-100"><path d="M0.5 0.5L5.5 5.5M5.5 0.5L0.5 5.5" stroke={focused ? "#4a0002" : "#666"} strokeWidth="1.1" /></svg>
             </button>
-            <button onClick={onMinimize} className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#f6be50" : "#ddd", border: `0.5px solid ${focused ? "#e1a73e" : "#d1d0d2"}` }}>
+            <button onClick={onMinimize} aria-label="Réduire la fenêtre" className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#f6be50" : "#ddd", border: `0.5px solid ${focused ? "#e1a73e" : "#d1d0d2"}` }}>
               <svg width="6" height="1.5" viewBox="0 0 6 1.5" className="opacity-0 group-hover:opacity-100"><path d="M0.5 0.75H5.5" stroke={focused ? "#995700" : "#666"} strokeWidth="1.1" /></svg>
             </button>
-            <button onClick={toggleMaximize} className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#61c555" : "#ddd", border: `0.5px solid ${focused ? "#2dac2f" : "#d1d0d2"}` }}>
+            <button onClick={toggleMaximize} aria-label={maximized ? "Restaurer la fenêtre" : "Agrandir la fenêtre"} className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#61c555" : "#ddd", border: `0.5px solid ${focused ? "#2dac2f" : "#d1d0d2"}` }}>
               <svg width="6" height="6" viewBox="0 0 6 6" className="opacity-0 group-hover:opacity-100"><path d="M0.5 3.5V5.5H2.5M5.5 2.5V0.5H3.5" stroke={focused ? "#006500" : "#666"} strokeWidth="1" fill="none" /></svg>
             </button>
           </div>
           <div className="flex-1 flex items-center justify-center gap-[6px] pointer-events-none -ml-[55px]">
-            <span className="text-white/25" style={{ fontSize: 11 }}>{icon}</span>
-            <span className="text-[12px] text-white/40 truncate max-w-[250px]" style={{ fontWeight: 500 }}>{title}</span>
+            <span className="text-white/50" style={{ fontSize: 11 }}>{icon}</span>
+            <span className="text-[12px] text-white/55 truncate max-w-[250px]" style={{ fontWeight: 500 }}>{title}</span>
           </div>
         </div>
       )}

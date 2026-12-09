@@ -19,22 +19,26 @@ function useKonami(callback: () => void) {
   }, [callback]);
 }
 
-function MatrixRain() {
-  const [cols, setCols] = useState<{ x: number; chars: string[]; speed: number }[]>([]);
+type MatrixCol = { x: number; chars: string[]; duration: number; delay: number };
 
-  useEffect(() => {
-    const w = window.innerWidth;
-    const columns = [];
-    for (let x = 0; x < w; x += 18) {
-      const chars = [];
-      const len = 10 + Math.floor(Math.random() * 20);
-      for (let j = 0; j < len; j++) {
-        chars.push(String.fromCharCode(0x30A0 + Math.random() * 96));
-      }
-      columns.push({ x, chars, speed: 0.5 + Math.random() * 1.5 });
-    }
-    setCols(columns);
-  }, []);
+function buildColumns(): MatrixCol[] {
+  // Only mounted client-side (after the Konami code), so `window` is available.
+  // Half the columns on low-end devices: each one is an animated DOM subtree.
+  const step = document.documentElement.classList.contains("lite") ? 36 : 18;
+  const columns: MatrixCol[] = [];
+  for (let x = 0; x < window.innerWidth; x += step) {
+    const len = 10 + Math.floor(Math.random() * 20);
+    const chars = Array.from({ length: len }, () => String.fromCharCode(0x30A0 + Math.random() * 96));
+    const speed = 0.5 + Math.random() * 1.5;
+    columns.push({ x, chars, duration: 3 / speed, delay: Math.random() * 2 });
+  }
+  return columns;
+}
+
+function MatrixRain() {
+  // Random layout computed once, outside render (lazy initializer)
+  const [cols] = useState(buildColumns);
+  const [fallTo] = useState(() => window.innerHeight + 200);
 
   return (
     <div className="fixed inset-0 z-[300] pointer-events-none overflow-hidden bg-black/80">
@@ -42,8 +46,8 @@ function MatrixRain() {
         <motion.div
           key={i}
           initial={{ y: -600 }}
-          animate={{ y: window.innerHeight + 200 }}
-          transition={{ duration: 3 / col.speed, delay: Math.random() * 2, ease: "linear" }}
+          animate={{ y: fallTo }}
+          transition={{ duration: col.duration, delay: col.delay, ease: "linear" }}
           className="absolute text-[14px] font-mono leading-[18px]"
           style={{ left: col.x }}
         >
@@ -88,28 +92,28 @@ function AboutThisMac({ onClose }: { onClose: () => void }) {
           {/* macOS Apple logo */}
           <div className="text-5xl mb-3">🍎</div>
           <h2 className="text-xl font-bold text-white">portfolioOS</h2>
-          <p className="text-[13px] text-white/40 mt-1">Version 1.0.0</p>
+          <p className="text-[13px] text-white/55 mt-1">Version 1.0.0</p>
         </div>
 
         <div className="px-6 pb-6 space-y-2 text-[12px]">
           <div className="flex justify-between">
-            <span className="text-white/30">Processeur</span>
+            <span className="text-white/55">Processeur</span>
             <span className="text-white/60">Nicolas Segond (Fullstack)</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-white/30">Mémoire</span>
+            <span className="text-white/55">Mémoire</span>
             <span className="text-white/60">30+ technologies</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-white/30">Stockage</span>
+            <span className="text-white/55">Stockage</span>
             <span className="text-white/60">3 ans d&apos;expérience</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-white/30">Graphique</span>
+            <span className="text-white/55">Graphique</span>
             <span className="text-white/60">Next.js 16 + Tailwind v4</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-white/30">N° de série</span>
+            <span className="text-white/55">N° de série</span>
             <span className="text-white/60 font-mono">NS-2026-MAALSI</span>
           </div>
         </div>
@@ -124,17 +128,16 @@ function AboutThisMac({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="px-6 pb-4 text-center">
-          <p className="text-[10px] text-white/15">™ et © {new Date().getFullYear()} Nicolas Segond. Tous droits réservés.</p>
-          <p className="text-[10px] text-white/10 mt-0.5">↑↑↓↓←→←→BA pour un secret...</p>
+          <p className="text-[10px] text-white/50">™ et © {new Date().getFullYear()} Nicolas Segond. Tous droits réservés.</p>
+          <p className="text-[10px] text-white/50 mt-0.5">↑↑↓↓←→←→BA pour un secret...</p>
         </div>
       </motion.div>
     </motion.div>
   );
 }
 
-export function EasterEggs({ onAppleClick }: { onAppleClick: boolean }) {
+export function EasterEggs({ aboutOpen, onAboutClose }: { aboutOpen: boolean; onAboutClose: () => void }) {
   const [matrix, setMatrix] = useState(false);
-  const [aboutMac, setAboutMac] = useState(false);
 
   useKonami(useCallback(() => setMatrix(true), []));
 
@@ -146,15 +149,10 @@ export function EasterEggs({ onAppleClick }: { onAppleClick: boolean }) {
     }
   }, [matrix]);
 
-  // Apple click trigger
-  useEffect(() => {
-    if (onAppleClick) setAboutMac(true);
-  }, [onAppleClick]);
-
   return (
     <>
       <AnimatePresence>{matrix && <MatrixRain />}</AnimatePresence>
-      <AnimatePresence>{aboutMac && <AboutThisMac onClose={() => setAboutMac(false)} />}</AnimatePresence>
+      <AnimatePresence>{aboutOpen && <AboutThisMac onClose={onAboutClose} />}</AnimatePresence>
     </>
   );
 }

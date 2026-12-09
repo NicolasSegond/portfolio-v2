@@ -19,7 +19,7 @@ export function ContactApp() {
         <div className="p-2 border-b border-white/[0.06]">
           <div className="flex items-center gap-2 bg-white/[0.05] rounded-lg px-3 py-[5px]">
             <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5"/><path d="M10.5 10.5L14.5 14.5" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" strokeLinecap="round"/></svg>
-            <span className="text-[12px] text-white/25">Rechercher</span>
+            <span className="text-[12px] text-white/50">Rechercher</span>
           </div>
         </div>
 
@@ -33,19 +33,19 @@ export function ContactApp() {
             </div>
             <div className="min-w-0">
               <p className="text-[13px] font-semibold text-white truncate">Nicolas Segond</p>
-              <p className="text-[11px] text-white/35 truncate">Ouvert aux opportunités...</p>
+              <p className="text-[11px] text-white/55 truncate">Ouvert aux opportunités...</p>
             </div>
-            <span className="text-[10px] text-white/20 shrink-0">Maint.</span>
+            <span className="text-[10px] text-white/50 shrink-0">Maint.</span>
           </div>
 
           {/* Links as "contacts" */}
           <a href={`mailto:${personalInfo.email}`} className="flex items-center gap-3 px-3 py-3 hover:bg-white/[0.03] transition-colors">
-            <div className="w-10 h-10 rounded-full bg-[#7C3AED]/20 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center shrink-0">
               <span className="text-lg">✉️</span>
             </div>
             <div className="min-w-0">
               <p className="text-[13px] font-medium text-white/70">Email direct</p>
-              <p className="text-[11px] text-white/25 truncate">{personalInfo.email}</p>
+              <p className="text-[11px] text-white/50 truncate">{personalInfo.email}</p>
             </div>
           </a>
           <a href={personalInfo.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-3 py-3 hover:bg-white/[0.03] transition-colors">
@@ -54,7 +54,7 @@ export function ContactApp() {
             </div>
             <div className="min-w-0">
               <p className="text-[13px] font-medium text-white/70">GitHub</p>
-              <p className="text-[11px] text-white/25">NicolasSegond</p>
+              <p className="text-[11px] text-white/50">NicolasSegond</p>
             </div>
           </a>
           <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-3 py-3 hover:bg-white/[0.03] transition-colors">
@@ -63,7 +63,7 @@ export function ContactApp() {
             </div>
             <div className="min-w-0">
               <p className="text-[13px] font-medium text-white/70">LinkedIn</p>
-              <p className="text-[11px] text-white/25">nicolassegond</p>
+              <p className="text-[11px] text-white/50">nicolassegond</p>
             </div>
           </a>
         </div>
@@ -81,9 +81,9 @@ export function ContactApp() {
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <button className="p-2 rounded-md text-white/20 hover:text-white/50 hover:bg-white/[0.06] transition-all"><Phone size={14} /></button>
-            <button className="p-2 rounded-md text-white/20 hover:text-white/50 hover:bg-white/[0.06] transition-all"><Video size={14} /></button>
-            <button className="p-2 rounded-md text-white/20 hover:text-white/50 hover:bg-white/[0.06] transition-all"><Info size={14} /></button>
+            <span aria-hidden="true" className="p-2 rounded-md text-white/20"><Phone size={14} /></span>
+            <span aria-hidden="true" className="p-2 rounded-md text-white/20"><Video size={14} /></span>
+            <span aria-hidden="true" className="p-2 rounded-md text-white/20"><Info size={14} /></span>
           </div>
         </div>
 
@@ -91,7 +91,7 @@ export function ContactApp() {
         <div className="flex-1 overflow-y-auto win-scroll p-5 space-y-4">
           {/* Date separator */}
           <div className="text-center">
-            <span className="text-[10px] text-white/15 bg-white/[0.03] px-3 py-1 rounded-full">Aujourd&apos;hui</span>
+            <span className="text-[10px] text-white/50 bg-white/[0.03] px-3 py-1 rounded-full">Aujourd&apos;hui</span>
           </div>
 
           {/* Received messages */}
@@ -111,35 +111,32 @@ export function ContactApp() {
                   Un projet, une opportunité, ou juste envie d&apos;échanger tech ? Envoyez-moi un message ! 🚀
                 </p>
               </div>
-              <p className="text-[10px] text-white/15 px-1">Lu</p>
+              <p className="text-[10px] text-white/50 px-1">Lu</p>
             </div>
           </div>
 
+          {/* Honest feedback: a mailto link only opens the visitor's mail client, nothing is sent from here */}
           {sent && (
-            <div className="flex justify-end">
-              <div className="max-w-[70%]">
-                <div className="bg-[#3B82F6] rounded-2xl rounded-tr-sm px-4 py-2.5">
-                  <p className="text-[13px] text-white leading-relaxed">Bonjour Nicolas ! Je serais intéressé pour échanger. 👋</p>
-                </div>
-                <p className="text-[10px] text-white/15 text-right px-1 mt-0.5">Distribué</p>
-              </div>
-            </div>
+            <p role="status" className="text-center text-[11px] text-white/50">
+              ✉️ Ta messagerie s&apos;est ouverte — sinon écris-moi à{" "}
+              <a href={`mailto:${personalInfo.email}`} className="text-[#60A5FA] hover:underline">{personalInfo.email}</a>
+            </p>
           )}
         </div>
 
         {/* Input bar — iMessage style */}
         <div className="px-3 py-2 border-t border-white/[0.06]">
           <div className="flex items-center gap-2 bg-white/[0.04] rounded-2xl border border-white/[0.06] px-3 py-1">
-            <button className="p-1.5 text-white/20 hover:text-white/50 transition-colors"><Paperclip size={16} /></button>
+            <span aria-hidden="true" className="p-1.5 text-white/20"><Paperclip size={16} /></span>
             <a
               href={`mailto:${personalInfo.email}`}
               onClick={() => setSent(true)}
-              className="flex-1 text-[13px] text-white/30 py-1.5 cursor-pointer hover:text-white/50 transition-colors"
+              className="flex-1 text-[13px] text-white/55 py-1.5 cursor-pointer hover:text-white/75 transition-colors"
             >
               Envoyer un message...
             </a>
-            <button className="p-1.5 text-white/20 hover:text-white/50 transition-colors"><Smile size={16} /></button>
-            <a href={`mailto:${personalInfo.email}`} onClick={() => setSent(true)} className="p-1.5 rounded-full bg-[#3B82F6] text-white hover:bg-[#2563EB] transition-colors">
+            <span aria-hidden="true" className="p-1.5 text-white/20"><Smile size={16} /></span>
+            <a href={`mailto:${personalInfo.email}`} onClick={() => setSent(true)} aria-label="M'envoyer un email" className="p-1.5 rounded-full bg-[#3B82F6] text-white hover:bg-[#2563EB] transition-colors">
               <Send size={14} />
             </a>
           </div>

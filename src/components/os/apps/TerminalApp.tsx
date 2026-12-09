@@ -6,7 +6,7 @@ import { commandResponses } from "@/data/terminal-commands";
 type Line = { text: string; color: string };
 
 const initLines = [
-  { text: "Last login: " + new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " on ttys000", color: "text-white/30" },
+  { text: "Last login: " + new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " on ttys000", color: "text-white/55" },
   { text: "", color: "" },
   { text: "nicolas@macbook ~ % whoami", color: "text-white/80" },
   { text: "Nicolas Segond — Développeur Fullstack", color: "text-white/60" },
@@ -40,7 +40,7 @@ const initLines = [
   { text: "   ██          ██   Terminal: Framer Motion", color: "text-[#EC4899]" },
   { text: "     ██████████     Uptime: 3 ans d'alternance", color: "text-[#EC4899]" },
   { text: "", color: "" },
-  { text: "💡 Terminal interactif ! Tape 'help' pour voir les commandes.", color: "text-white/20" },
+  { text: "💡 Terminal interactif ! Tape 'help' pour voir les commandes.", color: "text-white/50" },
 ];
 
 
@@ -62,13 +62,15 @@ export function TerminalApp() {
     if (!line.text) { const t = setTimeout(() => setVisible((v) => v + 1), 150); return () => clearTimeout(t); }
     const isCmd = line.text.includes("~ %");
     if (!isCmd) { setTyping(line.text); const t = setTimeout(() => setVisible((v) => v + 1), 40); return () => clearTimeout(t); }
+    // Every chained timeout is tracked so cleanup (unmount, StrictMode re-run) stops the whole typing loop
+    let timer: ReturnType<typeof setTimeout>;
     let i = 0; setTyping("");
     const type = () => {
-      if (i <= line.text.length) { setTyping(line.text.slice(0, i)); i++; setTimeout(type, 25); }
-      else { setTimeout(() => setVisible((v) => v + 1), 200); }
+      if (i <= line.text.length) { setTyping(line.text.slice(0, i)); i++; timer = setTimeout(type, 25); }
+      else { timer = setTimeout(() => setVisible((v) => v + 1), 200); }
     };
-    const t = setTimeout(type, visible === 0 ? 400 : 60);
-    return () => clearTimeout(t);
+    timer = setTimeout(type, visible === 0 ? 400 : 60);
+    return () => clearTimeout(timer);
   }, [visible]);
 
   useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [history, visible, done]);
@@ -85,7 +87,7 @@ export function TerminalApp() {
 
     const response = commandResponses[trimmed];
     if (response) { newLines.push(...response.lines); }
-    else { newLines.push({ text: `zsh: command not found: ${trimmed}`, color: "text-[#EF4444]" }, { text: "Tape 'help' pour les commandes dispos 💡", color: "text-white/15" }); }
+    else { newLines.push({ text: `zsh: command not found: ${trimmed}`, color: "text-[#EF4444]" }, { text: "Tape 'help' pour les commandes dispos 💡", color: "text-white/50" }); }
 
     setHistory((h) => [...h, ...newLines]);
     setInput("");
@@ -99,7 +101,7 @@ export function TerminalApp() {
   };
 
   return (
-    <div ref={scrollRef} className="h-full bg-[#0c0c0c] font-mono text-[13px] p-4 overflow-y-auto win-scroll leading-[1.6]" onClick={() => done && inputRef.current?.focus()}>
+    <div ref={scrollRef} className="h-full bg-[#0c0c0c] font-mono text-[13px] p-4 overflow-y-auto win-scroll leading-[1.6] whitespace-pre-wrap break-words" onClick={() => done && inputRef.current?.focus()}>
       {!cleared && initLines.slice(0, visible).map((l, i) => (<div key={i} className={l.color}>{l.text || "\u00A0"}</div>))}
       {!cleared && visible < initLines.length && (<div className={initLines[visible]?.color}>{typing}{initLines[visible]?.text.includes("~ %") && <span className="cursor-blink text-white/70">▋</span>}</div>)}
       {done && history.map((l, i) => (<div key={`h-${i}`} className={l.color}>{l.text || "\u00A0"}</div>))}

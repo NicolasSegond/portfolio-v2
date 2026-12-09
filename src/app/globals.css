@@ -35,7 +35,7 @@ body {
 ::selection { background: var(--color-accent); color: #fff; }
 
 .text-grad {
-  background: linear-gradient(135deg, #7C3AED, #E11D48, #EA580C);
+  background: linear-gradient(135deg, var(--color-accent), #E11D48, #EA580C);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
 

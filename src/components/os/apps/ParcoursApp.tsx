@@ -18,17 +18,17 @@ export function ParcoursApp() {
         {/* Search */}
         <div className="p-2 border-b border-white/[0.06]">
           <div className="flex items-center gap-2 bg-white/[0.06] rounded-md px-2 py-1.5">
-            <Search size={12} className="text-white/30" />
-            <span className="text-[11px] text-white/30">Rechercher</span>
+            <Search size={12} className="text-white/55" />
+            <span className="text-[11px] text-white/55">Rechercher</span>
           </div>
         </div>
         {/* Notes list */}
         <div className="flex-1 overflow-y-auto p-1.5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/20 px-2 py-2">Toutes les notes</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-white/50 px-2 py-2">Toutes les notes</p>
           {[...timeline].reverse().map((item, i) => (
-            <div key={i} className={`px-2 py-2 rounded-md mb-0.5 ${i === 0 ? "bg-[#7C3AED]/20" : "hover:bg-white/5"} transition-colors cursor-default`}>
+            <div key={i} className={`px-2 py-2 rounded-md mb-0.5 ${i === 0 ? "bg-accent/20" : "hover:bg-white/5"} transition-colors cursor-default`}>
               <p className="text-[11px] font-semibold text-white/80 truncate">{item.title}</p>
-              <p className="text-[10px] text-white/30 truncate">{item.year}</p>
+              <p className="text-[10px] text-white/55 truncate">{item.year}</p>
             </div>
           ))}
         </div>
@@ -36,7 +36,7 @@ export function ParcoursApp() {
 
       {/* Terminal git log */}
       <div className="flex-1 bg-[#0c0c14] font-mono text-sm overflow-y-auto win-scroll">
-        <div className="sticky top-0 bg-[#0c0c14] border-b border-white/[0.04] px-4 py-2 text-white/30 text-xs z-10">
+        <div className="sticky top-0 bg-[#0c0c14] border-b border-white/[0.04] px-4 py-2 text-white/55 text-xs z-10">
           <span className="text-[#22C55E]">$</span> git log --oneline --graph --all
         </div>
         <div className="p-4 space-y-0">
@@ -53,8 +53,8 @@ export function ParcoursApp() {
                     {item.type}
                   </span>
                 </div>
-                <p className="text-white/40 mt-1 leading-relaxed">{item.description}</p>
-                <div className="flex items-center gap-3 mt-1 text-[11px] text-white/25">
+                <p className="text-white/55 mt-1 leading-relaxed">{item.description}</p>
+                <div className="flex items-center gap-3 mt-1 text-[11px] text-white/50">
                   <span>{item.year}</span>
                   <span>·</span>
                   <span className="flex items-center gap-1"><MapPin size={10} />{item.location}</span>
@@ -62,7 +62,7 @@ export function ParcoursApp() {
               </div>
             </div>
           ))}
-          <div className="pt-3 text-white/15">* <span className="text-[#EAB308]/30">0000000</span> Initial commit — la passion du code commence</div>
+          <div className="pt-3 text-white/50">* <span className="text-[#EAB308]/30">0000000</span> Initial commit — la passion du code commence</div>
         </div>
       </div>
     </div>

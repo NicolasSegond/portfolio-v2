@@ -33,20 +33,25 @@ const appConfig: Record<AppId, {
   contact: { title: "Messages — Contact", icon: <Mail size={11} />, component: <ContactApp />, defaultSize: { w: 1080, h: 560 } },
 };
 
+/** Order used by the mobile swipe gesture to go to the previous / next app. */
+const appOrder: AppId[] = ["profil", "projets", "contact", "parcours", "terminal", "certifs"];
+
 export function Desktop() {
   const [windows, setWindows] = useState<WinState[]>([
     { id: "profil", zIndex: 1, minimized: false, maximized: false },
   ]);
   // z-index counter kept in a ref: bumping it must not trigger a re-render by itself
   const topZ = useRef(2);
-  const [appleClicked, setAppleClicked] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const isMobile = useIsMobile();
   const lite = useLiteMode();
 
   const openApp = useCallback((id: AppId) => {
     const z = topZ.current++;
     if (isMobile) {
-      setWindows([{ id, zIndex: z, minimized: false, maximized: true }]);
+      // Full-screen on mobile comes from isMax(); the stored state stays "not maximized"
+      // so the window is normal again if the viewport grows back to desktop size.
+      setWindows([{ id, zIndex: z, minimized: false, maximized: false }]);
     } else {
       setWindows((prev) => {
         const existing = prev.find((w) => w.id === id);
@@ -78,7 +83,6 @@ export function Desktop() {
     setWindows((prev) => prev.map((w) => w.id === id ? { ...w, maximized: max } : w));
   }, []);
 
-  const appOrder: AppId[] = ["profil", "projets", "contact", "parcours", "terminal", "certifs"];
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
@@ -99,7 +103,9 @@ export function Desktop() {
   }, [isMobile, windows, openApp]);
 
   const visibleApps = windows.filter((w) => !w.minimized);
-  const anyMaximized = visibleApps.some((w) => w.maximized);
+  // On mobile every window is full-screen, whatever its stored state
+  const isMax = (w: WinState) => isMobile || w.maximized;
+  const anyMaximized = visibleApps.some(isMax);
   const activeApp = visibleApps.length > 0 ? visibleApps.reduce((a, b) => a.zIndex > b.zIndex ? a : b).id : undefined;
 
   return (
@@ -107,8 +113,8 @@ export function Desktop() {
     <div className="h-screen w-screen overflow-hidden relative" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
       <Image src="/wallpaper.webp" alt="" fill preload sizes="100vw" className="object-cover pointer-events-none select-none" />
 
-      <MenuBar onAppleClick={() => setAppleClicked((p) => !p)} />
-      <EasterEggs onAppleClick={appleClicked} />
+      <MenuBar onAppleClick={() => setAboutOpen(true)} />
+      <EasterEggs aboutOpen={aboutOpen} onAboutClose={() => setAboutOpen(false)} />
       <Notification />
 
       <AnimatePresence>
@@ -119,6 +125,8 @@ export function Desktop() {
               key={w.id}
               id={w.id}
               isMobile={isMobile}
+              maximized={isMax(w)}
+              focused={w.id === activeApp}
               title={cfg.title}
               icon={cfg.icon}
               defaultSize={cfg.defaultSize}
