@@ -24,11 +24,8 @@ export function Notification() {
           onClick={() => setShow(false)}
         >
           <div
-            className="rounded-2xl p-3 flex items-start gap-3 cursor-pointer"
+            className="glass-dark rounded-2xl p-3 flex items-start gap-3 cursor-pointer"
             style={{
-              background: "rgba(50,50,65,0.85)",
-              backdropFilter: "blur(40px) saturate(1.8)",
-              WebkitBackdropFilter: "blur(40px) saturate(1.8)",
               border: "0.5px solid rgba(255,255,255,0.12)",
               boxShadow: "0 12px 40px rgba(0,0,0,0.4), 0 0 0 0.5px rgba(0,0,0,0.3)",
             }}

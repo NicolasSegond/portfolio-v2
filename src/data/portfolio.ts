@@ -178,7 +178,7 @@ export const projects = [
     year: "2023",
     description: "Version mobile permettant aux visiteurs médicaux de saisir leurs frais en déplacement. Synchronisation API REST, mode hors-ligne, Material Design.",
     tech: ["Java", "Android Studio", "API REST", "SQLite"],
-    image: "/projects/gsbmobile.png",
+    image: "/projects/gsbmobile.webp",
     repo: "",
     demo: "",
     details: {

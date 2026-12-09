@@ -64,7 +64,7 @@ export function ProjectsApp() {
             /* ── DETAIL ── */
             <motion.div key="detail" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.25 }} className="bg-[#12121f]">
               <div className="relative aspect-[21/9] max-h-[280px] w-full">
-                <Image src={selected.image} alt={selected.title} fill className="object-cover" />
+                <Image src={selected.image} alt={selected.title} fill className="object-cover" sizes="(max-width: 1280px) 100vw, 1280px" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#12121f] via-[#12121f]/50 to-transparent" />
               </div>
               <div className="max-w-3xl mx-auto px-8 pb-12 -mt-20 relative">
@@ -112,7 +112,7 @@ export function ProjectsApp() {
               {filtered.length > 0 && (
                 <button onClick={() => setSelected(filtered[0])} className="group w-full text-left relative block">
                   <div className="relative aspect-[21/9] max-h-[240px] w-full overflow-hidden">
-                    <Image src={filtered[0].image} alt={filtered[0].title} fill className="object-cover group-hover:scale-[1.03] transition-transform duration-1000" sizes="100%" />
+                    <Image src={filtered[0].image} alt={filtered[0].title} fill className="object-cover group-hover:scale-[1.03] transition-transform duration-1000" sizes="(max-width: 1280px) 100vw, 1280px" />
                     <div className="absolute inset-0 bg-gradient-to-r from-[#12121f]/95 via-[#12121f]/70 to-transparent" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#12121f] via-transparent to-transparent" />
                     <div className="absolute bottom-0 left-0 p-8 max-w-md">
@@ -170,7 +170,7 @@ export function ProjectsApp() {
                             <div className="absolute inset-0 bg-gradient-to-t from-[#181828] via-transparent to-transparent opacity-80" />
                             {/* Badge */}
                             <div className="absolute top-2 left-2">
-                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/40 backdrop-blur-md text-white/70 uppercase tracking-wider">{p.subtitle}</span>
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/60 text-white/70 uppercase tracking-wider">{p.subtitle}</span>
                             </div>
                             {/* Hover CTA */}
                             <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">

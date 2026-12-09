@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useState, useCallback, useRef } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import Image from "next/image";
 import { User, FolderGit2, Briefcase, Terminal, Award, Mail } from "lucide-react";
 import { MenuBar } from "./MenuBar";
 import { Dock, type AppId } from "./Dock";
@@ -14,6 +15,7 @@ import { ProjectsApp } from "./apps/ProjectsApp";
 import { ParcoursApp } from "./apps/ParcoursApp";
 import { CertifsApp } from "./apps/CertifsApp";
 import { ContactApp } from "./apps/ContactApp";
+import { useIsMobile, useLiteMode } from "./usePerf";
 
 type WinState = { id: AppId; zIndex: number; minimized: boolean; maximized: boolean };
 
@@ -35,34 +37,34 @@ export function Desktop() {
   const [windows, setWindows] = useState<WinState[]>([
     { id: "profil", zIndex: 1, minimized: false, maximized: false },
   ]);
-  const [topZ, setTopZ] = useState(2);
+  // z-index counter kept in a ref: bumping it must not trigger a re-render by itself
+  const topZ = useRef(2);
   const [appleClicked, setAppleClicked] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
+  const isMobile = useIsMobile();
+  const lite = useLiteMode();
 
   const openApp = useCallback((id: AppId) => {
+    const z = topZ.current++;
     if (isMobile) {
-      setWindows([{ id, zIndex: topZ, minimized: false, maximized: true }]);
+      setWindows([{ id, zIndex: z, minimized: false, maximized: true }]);
     } else {
       setWindows((prev) => {
         const existing = prev.find((w) => w.id === id);
-        if (existing) return prev.map((w) => w.id === id ? { ...w, minimized: false, zIndex: topZ } : w);
-        return [...prev, { id, zIndex: topZ, minimized: false, maximized: false }];
+        if (existing) return prev.map((w) => w.id === id ? { ...w, minimized: false, zIndex: z } : w);
+        return [...prev, { id, zIndex: z, minimized: false, maximized: false }];
       });
     }
-    setTopZ((z) => z + 1);
-  }, [topZ, isMobile]);
+  }, [isMobile]);
 
   const focusApp = useCallback((id: AppId) => {
-    setWindows((prev) => prev.map((w) => w.id === id ? { ...w, zIndex: topZ } : w));
-    setTopZ((z) => z + 1);
-  }, [topZ]);
+    setWindows((prev) => {
+      const target = prev.find((w) => w.id === id);
+      // Already on top → keep the same array so React skips the re-render
+      if (!target || prev.every((w) => w.zIndex <= target.zIndex)) return prev;
+      const z = topZ.current++;
+      return prev.map((w) => w.id === id ? { ...w, zIndex: z } : w);
+    });
+  }, []);
 
   const closeApp = useCallback((id: AppId) => {
     setWindows((prev) => prev.filter((w) => w.id !== id));
@@ -101,8 +103,9 @@ export function Desktop() {
   const activeApp = visibleApps.length > 0 ? visibleApps.reduce((a, b) => a.zIndex > b.zIndex ? a : b).id : undefined;
 
   return (
+    <MotionConfig reducedMotion={lite ? "always" : "user"}>
     <div className="h-screen w-screen overflow-hidden relative" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-      <div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/wallpaper.jpg')" }} />
+      <Image src="/wallpaper.webp" alt="" fill preload sizes="100vw" className="object-cover pointer-events-none select-none" />
 
       <MenuBar onAppleClick={() => setAppleClicked((p) => !p)} />
       <EasterEggs onAppleClick={appleClicked} />
@@ -115,6 +118,7 @@ export function Desktop() {
             <Window
               key={w.id}
               id={w.id}
+              isMobile={isMobile}
               title={cfg.title}
               icon={cfg.icon}
               defaultSize={cfg.defaultSize}
@@ -144,5 +148,6 @@ export function Desktop() {
         </motion.div>
       )}
     </div>
+    </MotionConfig>
   );
 }

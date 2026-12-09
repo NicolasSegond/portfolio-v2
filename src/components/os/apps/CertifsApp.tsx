@@ -64,12 +64,12 @@ export function CertifsApp() {
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <Image src={c.image} alt={c.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="280px" />
                     {/* Source badge */}
-                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/40 backdrop-blur-md text-[10px] font-medium text-white/80 border border-white/10">
+                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/60 text-[10px] font-medium text-white/80 border border-white/10">
                       {c.source}
                     </span>
                     {/* Hover overlay */}
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center">
-                      <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/15 backdrop-blur-md rounded-lg px-3.5 py-1.5 text-[11px] text-white font-medium border border-white/10">
+                      <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-black/60 rounded-lg px-3.5 py-1.5 text-[11px] text-white font-medium border border-white/10">
                         Voir
                       </div>
                     </div>

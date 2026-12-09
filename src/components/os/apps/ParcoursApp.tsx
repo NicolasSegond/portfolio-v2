@@ -36,7 +36,7 @@ export function ParcoursApp() {
 
       {/* Terminal git log */}
       <div className="flex-1 bg-[#0c0c14] font-mono text-sm overflow-y-auto win-scroll">
-        <div className="sticky top-0 bg-[#0c0c14]/95 backdrop-blur-sm border-b border-white/[0.04] px-4 py-2 text-white/30 text-xs z-10">
+        <div className="sticky top-0 bg-[#0c0c14] border-b border-white/[0.04] px-4 py-2 text-white/30 text-xs z-10">
           <span className="text-[#22C55E]">$</span> git log --oneline --graph --all
         </div>
         <div className="p-4 space-y-0">

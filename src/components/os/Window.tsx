@@ -9,6 +9,7 @@ const DOCK_H = 90;
 
 type Props = {
   id: string;
+  isMobile: boolean;
   title: string;
   icon: React.ReactNode;
   children: React.ReactNode;
@@ -22,6 +23,7 @@ type Props = {
 
 export function Window({
   id,
+  isMobile,
   title,
   icon,
   children,
@@ -46,23 +48,16 @@ export function Window({
   }, []);
   const dragStart = useRef({ mx: 0, my: 0, px: 0, py: 0 });
   const resizeStart = useRef({ mx: 0, my: 0, w: 0, h: 0 });
-  const [isMobile, setIsMobile] = useState(false);
   const [focused, setFocused] = useState(true);
   const preMax = useRef({ pos: { x: 0, y: 0 }, size: { w: 0, h: 0 } });
 
   useEffect(() => {
-    const check = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
-      if (mobile && !maximized) {
-        setMaximized(true);
-        onMaximizeChange?.(true);
-      }
-    };
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
+    if (isMobile && !maximized) {
+      setMaximized(true);
+      onMaximizeChange?.(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobile]);
 
   const onDragStart = useCallback(
     (e: React.PointerEvent) => {
@@ -78,20 +73,27 @@ export function Window({
           y: Math.max(MENUBAR_H, Math.min(rawY, window.innerHeight - 40)),
         };
       };
+      const compute = (ev: PointerEvent) => clamp(
+        dragStart.current.px + (ev.clientX - dragStart.current.mx),
+        dragStart.current.py + (ev.clientY - dragStart.current.my),
+      );
+      // Coalesce pointer events to one DOM write per frame (high-rate mice fire 500-1000 Hz)
+      let frame = 0;
+      let last: PointerEvent | null = null;
       const onMove = (ev: PointerEvent) => {
-        if (!el) return;
-        const { x, y } = clamp(
-          dragStart.current.px + (ev.clientX - dragStart.current.mx),
-          dragStart.current.py + (ev.clientY - dragStart.current.my),
-        );
-        el.style.left = `${x}px`;
-        el.style.top = `${y}px`;
+        last = ev;
+        if (frame || !el) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          if (!last) return;
+          const p = compute(last);
+          el.style.left = `${p.x}px`;
+          el.style.top = `${p.y}px`;
+        });
       };
       const onUp = (ev: PointerEvent) => {
-        const clamped = clamp(
-          dragStart.current.px + (ev.clientX - dragStart.current.mx),
-          dragStart.current.py + (ev.clientY - dragStart.current.my),
-        );
+        cancelAnimationFrame(frame);
+        const clamped = compute(ev);
         setPos(clamped);
         if (el) { el.style.left = `${clamped.x}px`; el.style.top = `${clamped.y}px`; }
         window.removeEventListener("pointermove", onMove);
@@ -109,30 +111,36 @@ export function Window({
       e.stopPropagation();
       const start = { mx: e.clientX, my: e.clientY, w: size.w, h: size.h, x: pos.x, y: pos.y };
       const el = (e.target as HTMLElement).closest("[data-window]") as HTMLElement;
-      const calc = (ev: { clientX: number; clientY: number }) => {
+      const compute = (ev: PointerEvent) => {
         const dx = ev.clientX - start.mx;
         const dy = ev.clientY - start.my;
-        let newW = start.w, newH = start.h, newX = start.x, newY = start.y;
-        if (edges.right) newW = Math.max(520, start.w + dx);
-        if (edges.bottom) {
-          newH = Math.max(380, start.h + dy);
-        }
-        if (edges.left) { newW = Math.max(520, start.w - dx); newX = start.x + start.w - newW; }
-        if (edges.top) { newH = Math.max(380, start.h - dy); newY = Math.max(MENUBAR_H, start.y + start.h - newH); }
-        return { newW, newH, newX, newY };
+        let w = start.w, h = start.h, x = start.x, y = start.y;
+        if (edges.right) w = Math.max(520, start.w + dx);
+        if (edges.bottom) h = Math.max(380, start.h + dy);
+        if (edges.left) { w = Math.max(520, start.w - dx); x = start.x + start.w - w; }
+        if (edges.top) { h = Math.max(380, start.h - dy); y = Math.max(MENUBAR_H, start.y + start.h - h); }
+        return { w, h, x, y };
       };
+      let frame = 0;
+      let last: PointerEvent | null = null;
       const onMove = (ev: PointerEvent) => {
-        if (!el) return;
-        const { newW, newH, newX, newY } = calc(ev);
-        el.style.width = `${newW}px`;
-        el.style.height = `${newH}px`;
-        el.style.left = `${newX}px`;
-        el.style.top = `${newY}px`;
+        last = ev;
+        if (frame || !el) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          if (!last) return;
+          const r = compute(last);
+          el.style.width = `${r.w}px`;
+          el.style.height = `${r.h}px`;
+          el.style.left = `${r.x}px`;
+          el.style.top = `${r.y}px`;
+        });
       };
       const onUp = (ev: PointerEvent) => {
-        const { newW, newH, newX, newY } = calc(ev);
-        setSize({ w: newW, h: newH });
-        setPos({ x: newX, y: newY });
+        cancelAnimationFrame(frame);
+        const r = compute(ev);
+        setSize({ w: r.w, h: r.h });
+        setPos({ x: r.x, y: r.y });
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
       };
@@ -167,7 +175,7 @@ export function Window({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.5, y: 200, transition: { duration: 0.2, ease: "easeIn" } }}
       transition={{ type: "spring", damping: 28, stiffness: 300, mass: 0.6 }}
-      style={{ ...style, filter: "drop-shadow(0 25px 45px rgba(0,0,0,0.40)) drop-shadow(0 0 2px rgba(0,0,0,0.50))" }}
+      style={{ ...style, boxShadow: maximized ? "none" : "0 22px 45px rgba(0,0,0,0.40), 0 0 0 0.5px rgba(0,0,0,0.55)" }}
       className="flex flex-col overflow-hidden"
       onPointerDown={() => { onFocus(); setFocused(true); }}
     >

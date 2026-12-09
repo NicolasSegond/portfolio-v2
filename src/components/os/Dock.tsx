@@ -210,13 +210,10 @@ export function Dock({ openApps, onOpen, isMobile, activeApp }: { openApps: AppI
     return (
       <div className="fixed bottom-0 left-0 right-0 z-[200] flex justify-center" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div
-          className="flex items-end mx-2 mb-[6px]"
+          className="glass-dock flex items-end mx-2 mb-[6px]"
           style={{
             padding: "5px 8px",
             gap: "2px",
-            background: "rgba(255,255,255,0.15)",
-            backdropFilter: "blur(50px) saturate(1.8)",
-            WebkitBackdropFilter: "blur(50px) saturate(1.8)",
             borderRadius: 18,
             border: "0.5px solid rgba(255,255,255,0.25)",
             boxShadow: "0 8px 40px rgba(0,0,0,0.25), inset 0 0.5px 0 rgba(255,255,255,0.2)",
@@ -234,7 +231,7 @@ export function Dock({ openApps, onOpen, isMobile, activeApp }: { openApps: AppI
                 whileTap={{ scale: 0.85 }}
                 className="relative flex flex-col items-center"
               >
-                <div className={`w-[40px] h-[40px] transition-opacity ${isActive ? "opacity-100" : "opacity-60"}`} style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.2))" }}>
+                <div className={`w-[40px] h-[40px] transition-opacity ${isActive ? "opacity-100" : "opacity-60"}`}>
                   {app.icon}
                 </div>
                 {isActive && (
@@ -256,13 +253,10 @@ export function Dock({ openApps, onOpen, isMobile, activeApp }: { openApps: AppI
       className="fixed bottom-[4px] left-1/2 -translate-x-1/2 z-[200] pointer-events-none"
     >
       <div
-        className="flex items-end pointer-events-auto"
+        className="glass-dock flex items-end pointer-events-auto"
         style={{
           padding: "6px 12px",
           gap: "4px",
-          background: "rgba(255,255,255,0.18)",
-          backdropFilter: "blur(50px) saturate(1.8)",
-          WebkitBackdropFilter: "blur(50px) saturate(1.8)",
           borderRadius: 22,
           border: "0.5px solid rgba(255,255,255,0.3)",
           boxShadow: "0 8px 40px rgba(0,0,0,0.18), inset 0 0.5px 0 rgba(255,255,255,0.25)",
@@ -280,7 +274,7 @@ export function Dock({ openApps, onOpen, isMobile, activeApp }: { openApps: AppI
             transition={{ type: "spring", stiffness: 400, damping: 15 }}
             className="relative flex flex-col items-center group"
           >
-            <div className="w-[56px] h-[56px]" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }}>
+            <div className="dock-icon w-[56px] h-[56px]">
               {app.icon}
             </div>
 
@@ -288,8 +282,7 @@ export function Dock({ openApps, onOpen, isMobile, activeApp }: { openApps: AppI
               <div
                 className="text-white text-[12px] font-medium px-3 py-[5px] whitespace-nowrap"
                 style={{
-                  background: "rgba(30,30,42,0.9)",
-                  backdropFilter: "blur(20px)",
+                  background: "rgba(30,30,42,0.95)",
                   borderRadius: 7,
                   boxShadow: "0 3px 15px rgba(0,0,0,0.25)",
                   border: "0.5px solid rgba(255,255,255,0.1)",

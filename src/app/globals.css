@@ -49,7 +49,41 @@ body {
 }
 .dock-bounce { animation: dock-bounce 0.5s ease; }
 
+/* ── Glass surfaces ──
+   backdrop-filter is the most expensive effect on the page: it is re-computed
+   every frame something moves behind it. Keep radius small, and drop it
+   entirely on small screens / low-end devices (html.lite) for an opaque fallback. */
+.glass-menubar { background: rgba(255,255,255,0.25); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6); }
+.glass-dock { background: rgba(255,255,255,0.18); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6); }
+.glass-dark { background: rgba(50,50,65,0.85); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6); }
+
+@media (max-width: 767px), (prefers-reduced-transparency: reduce) {
+  .glass-menubar, .glass-dock, .glass-dark { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .glass-menubar { background: rgb(205,215,232); }
+  .glass-dock { background: rgba(40,44,62,0.92); }
+  .glass-dark { background: rgb(44,44,58); }
+}
+html.lite .glass-menubar, html.lite .glass-dock, html.lite .glass-dark { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.lite .glass-menubar { background: rgb(205,215,232); }
+html.lite .glass-dock { background: rgba(40,44,62,0.92); }
+html.lite .glass-dark { background: rgb(44,44,58); }
+
+/* Windows: isolate their layout/paint from the rest of the page */
+[data-window] { contain: layout paint; }
+
+/* Low-end devices / reduced motion: no costly CSS transitions & hover zooms */
+html.lite [data-window] { transition: none !important; }
+html.lite .group:hover .group-hover\:scale-\[1\.03\],
+html.lite .group:hover .group-hover\:scale-\[1\.05\],
+html.lite .group:hover .group-hover\:scale-105 { scale: none !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+
 /* Scrollbar inside windows */
 .win-scroll::-webkit-scrollbar { width: 6px; }
 .win-scroll::-webkit-scrollbar-track { background: transparent; }
 .win-scroll::-webkit-scrollbar-thumb { background: var(--color-win-border); border-radius: 3px; }
+
+.dock-icon { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); }
+html.lite .dock-icon { filter: none; }

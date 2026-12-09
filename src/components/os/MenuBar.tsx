@@ -23,11 +23,8 @@ export function MenuBar({ onAppleClick }: { onAppleClick?: () => void }) {
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 h-[25px] flex items-center justify-between px-[14px] z-[201] select-none"
+      className="glass-menubar fixed top-0 left-0 right-0 h-[25px] flex items-center justify-between px-[14px] z-[201] select-none"
       style={{
-        background: "rgba(255,255,255,0.25)",
-        backdropFilter: "blur(50px) saturate(2)",
-        WebkitBackdropFilter: "blur(50px) saturate(2)",
         borderBottom: "0.5px solid rgba(0,0,0,0.08)",
         fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', var(--font-sans), sans-serif",
         fontSize: "13px",
