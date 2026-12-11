@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { Lock, Plus, CheckCircle2, ChevronLeft, ChevronRight, RotateCw, Globe, ExternalLink, Code2, ArrowRight } from "lucide-react";
+import { useState, useMemo, useRef } from "react";
+import { Lock, Plus, ChevronLeft, ChevronRight, RotateCw, ExternalLink, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { projects, projectCategories } from "@/data/portfolio";
 import { motion, AnimatePresence } from "framer-motion";
+import { ProjectDetail } from "./ProjectDetail";
 
 const tagColors = ["bg-accent/15 text-accent", "bg-[#E11D48]/15 text-[#E11D48]", "bg-[#0284C7]/15 text-[#0284C7]", "bg-[#EA580C]/15 text-[#EA580C]", "bg-[#059669]/15 text-[#059669]"];
 
@@ -12,11 +13,18 @@ type Project = (typeof projects)[0];
 
 const ITEMS_PER_PAGE = 6;
 
-export function ProjectsApp() {
+/** `initialSlug`: open straight on that project's detail page (e.g. from the profile summary). */
+export function ProjectsApp({ initialSlug }: { initialSlug?: string | null }) {
   const [filter, setFilter] = useState("all");
-  const [selected, setSelected] = useState<Project | null>(null);
+  const [selected, setSelected] = useState<Project | null>(() => projects.find((p) => p.slug === initialSlug) ?? null);
   const [page, setPage] = useState(0);
   const [slideDir, setSlideDir] = useState(1);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // Previous / next project from a detail page: start the new one at its top
+  const showProject = (p: Project) => {
+    setSelected(p);
+    scrollRef.current?.scrollTo({ top: 0 });
+  };
 
   const filtered = useMemo(() => filter === "all" ? projects : projects.filter((p) => p.category === filter), [filter]);
   const rest = filtered.slice(1); // first one is featured
@@ -36,7 +44,7 @@ export function ProjectsApp() {
   return (
     <div className="h-full flex flex-col bg-[#12121f]">
       {/* Tab bar */}
-      <div className="flex items-center gap-1 px-2 py-[4px] bg-[#28283c] border-b border-white/[0.04] shrink-0">
+      <div className="max-md:hidden flex items-center gap-1 px-2 py-[4px] bg-[#28283c] border-b border-white/[0.04] shrink-0">
         <div className="flex-1 flex items-center bg-[#1e1e30] rounded-lg px-3 py-[4px] text-[11px] text-white/50 border border-white/[0.06] gap-2">
           <div className="w-3 h-3 rounded-full bg-accent/30 shrink-0" />
           <span className="truncate">Portfolio — Projets</span>
@@ -49,61 +57,21 @@ export function ProjectsApp() {
         <button onClick={() => selected && setSelected(null)} disabled={!selected} aria-label="Retour à la liste des projets" className={`p-1 rounded-md ${selected ? "text-white/50 hover:bg-white/[0.06]" : "text-white/15"} transition-all`}>
           <ChevronLeft size={16} strokeWidth={2.5} />
         </button>
-        <span aria-hidden="true" className="p-1 rounded-md text-white/15"><ChevronRight size={16} strokeWidth={2.5} /></span>
+        <span aria-hidden="true" className="max-md:hidden p-1 rounded-md text-white/15"><ChevronRight size={16} strokeWidth={2.5} /></span>
         <div className="flex-1 max-w-2xl mx-auto flex items-center justify-center gap-2 bg-[#181828] rounded-lg px-4 py-[6px] border border-white/[0.06]">
           <Lock size={11} className="text-[#4ADE80]/60" />
           <span className="text-[12px] text-white/55 truncate font-medium">nicolassegond.fr{selected ? `/projets/${selected.slug}` : "/projets"}</span>
         </div>
-        <span aria-hidden="true" className="p-1 rounded-md text-white/25"><RotateCw size={14} /></span>
+        <span aria-hidden="true" className="max-md:hidden p-1 rounded-md text-white/25"><RotateCw size={14} /></span>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto win-scroll">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto win-scroll">
         <AnimatePresence mode="wait">
           {selected ? (
             /* ── DETAIL ── */
-            <motion.div key="detail" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.25 }} className="bg-[#12121f]">
-              <div className="relative aspect-[21/9] max-h-[280px] w-full">
-                <Image src={selected.image} alt={selected.title} fill className="object-cover" sizes="(max-width: 1280px) 100vw, 1280px" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#12121f] via-[#12121f]/50 to-transparent" />
-              </div>
-              <div className="max-w-3xl mx-auto px-8 pb-12 -mt-20 relative">
-                <div className="flex flex-wrap gap-2 mb-3">
-                  {selected.tech.map((t, i) => (<span key={t} className={`text-[11px] font-bold px-3 py-1 rounded-full ${tagColors[i % tagColors.length]}`}>{t}</span>))}
-                </div>
-                <div className="flex items-center gap-3 mb-1">
-                  <p className="text-[11px] font-bold text-accent uppercase tracking-widest">{selected.subtitle}</p>
-                  <span className="text-[11px] font-semibold text-white/50">{selected.year}</span>
-                </div>
-                <h1 className="text-3xl font-black tracking-tight text-white mb-2">{selected.title}</h1>
-                <p className="text-white/50 text-[15px] leading-relaxed mb-4">{selected.description}</p>
-                <div className="flex gap-2 mb-8">
-                  {selected.repo && (<a href={selected.repo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/[0.06] border border-white/[0.08] text-[12px] font-semibold text-white/60 hover:text-white hover:bg-white/[0.1] transition-all"><Code2 size={14} /> Code source</a>)}
-                  {selected.demo && (<a href={selected.demo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent/15 border border-accent/20 text-[12px] font-semibold text-accent hover:bg-accent/25 transition-all"><Globe size={14} /> Voir le site</a>)}
-                  {!selected.repo && !selected.demo && (<span className="text-[11px] text-white/50 italic">Liens à venir</span>)}
-                </div>
-                <div className="grid md:grid-cols-2 gap-3 mb-4">
-                  <div className="bg-white/[0.04] rounded-2xl border border-white/[0.06] p-5">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/50 mb-3">📋 Contexte</p>
-                    <p className="text-white/60 text-[13px] leading-relaxed">{selected.details.context}</p>
-                  </div>
-                  <div className="bg-accent/8 rounded-2xl border border-accent/15 p-5">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-accent/70 mb-3">👨‍💻 Mon rôle</p>
-                    <p className="text-white/70 text-[13px] font-medium leading-relaxed">{selected.details.role}</p>
-                  </div>
-                </div>
-                <div className="bg-white/[0.03] rounded-2xl border border-white/[0.06] p-5">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/50 mb-4">✅ Fonctionnalités</p>
-                  <div className="grid sm:grid-cols-2 gap-2">
-                    {selected.details.features.map((f, i) => (
-                      <div key={i} className="flex items-start gap-2 p-3 rounded-xl bg-white/[0.03] border border-white/[0.04]">
-                        <CheckCircle2 size={14} className="text-[#22C55E] mt-0.5 shrink-0" />
-                        <span className="text-white/55 text-[13px] leading-relaxed">{f}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            <motion.div key={`detail-${selected.slug}`} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.25 }} className="bg-[#12121f]">
+              <ProjectDetail project={selected} onNavigate={showProject} />
             </motion.div>
           ) : (
             /* ── HOMEPAGE ── */
@@ -111,19 +79,19 @@ export function ProjectsApp() {
               {/* Hero — featured project */}
               {filtered.length > 0 && (
                 <button onClick={() => setSelected(filtered[0])} className="group w-full text-left relative block">
-                  <div className="relative aspect-[21/9] max-h-[240px] w-full overflow-hidden">
+                  <div className="relative aspect-video sm:aspect-[21/9] max-h-[240px] w-full overflow-hidden">
                     <Image src={filtered[0].image} alt={filtered[0].title} fill className="object-cover group-hover:scale-[1.03] transition-transform duration-1000" sizes="(max-width: 1280px) 100vw, 1280px" />
                     <div className="absolute inset-0 bg-gradient-to-r from-[#12121f]/95 via-[#12121f]/70 to-transparent" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#12121f] via-transparent to-transparent" />
-                    <div className="absolute bottom-0 left-0 p-8 max-w-md">
+                    <div className="absolute bottom-0 left-0 p-5 sm:p-8 max-w-md">
                       <p className="text-[10px] font-bold text-accent uppercase tracking-[0.2em] mb-2">Projet à la une</p>
                       <h2 className="text-2xl font-black text-white tracking-tight leading-tight mb-2">{filtered[0].title}</h2>
-                      <p className="text-white/50 text-[13px] leading-relaxed line-clamp-2 mb-3">{filtered[0].description}</p>
-                      <div className="flex gap-1.5">
+                      <p className="max-sm:hidden text-white/50 text-[13px] leading-relaxed line-clamp-2 mb-3">{filtered[0].description}</p>
+                      <div className="flex flex-wrap gap-1.5 max-sm:mt-2">
                         {filtered[0].tech.slice(0, 4).map((t, i) => (<span key={t} className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${tagColors[i % tagColors.length]}`}>{t}</span>))}
                       </div>
                     </div>
-                    <div className="absolute bottom-6 right-6 opacity-0 group-hover:opacity-100 transition-all">
+                    <div className="absolute bottom-6 right-6 opacity-0 group-hover:opacity-100 transition-all max-md:hidden">
                       <div className="flex items-center gap-2 bg-accent text-white text-[12px] font-semibold px-4 py-2 rounded-full shadow-lg shadow-accent/30">
                         Voir le projet <ArrowRight size={14} />
                       </div>
@@ -133,7 +101,7 @@ export function ProjectsApp() {
               )}
 
               {/* Section header + filters */}
-              <div className="flex items-center justify-between px-6 pt-5 pb-4">
+              <div className="flex items-center justify-between px-4 sm:px-6 pt-5 pb-4">
                 <div className="flex gap-1.5">
                   {projectCategories.map((c) => (
                     <button key={c.value} onClick={() => handleFilter(c.value)}
@@ -147,7 +115,7 @@ export function ProjectsApp() {
               </div>
 
               {/* Paginated carousel */}
-              <div className="relative px-6 pb-6">
+              <div className="relative px-4 sm:px-6 pb-6">
                 {/* Cards grid — 2x2 */}
                 <div className="relative overflow-hidden min-h-[300px]">
                   <AnimatePresence mode="wait" initial={false}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { personalInfo } from "@/data/portfolio";
-import { Send, Phone, Video, Info, Paperclip, Smile } from "lucide-react";
+import { Send, Phone, Video, Info, Paperclip, Smile, Mail } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 import { useState } from "react";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
@@ -89,6 +89,20 @@ export function ContactApp() {
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto win-scroll p-5 space-y-4">
+          {/* The sidebar holding the direct links is hidden when compact (phones): show them here */}
+          {compact && (
+            <div className="grid grid-cols-3 gap-2">
+              <a href={`mailto:${personalInfo.email}`} className="flex flex-col items-center gap-1 py-3 rounded-xl bg-white/[0.05] border border-white/[0.06] text-white/80 text-[12px] font-medium">
+                <Mail size={18} aria-hidden="true" /> Email
+              </a>
+              <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 py-3 rounded-xl bg-white/[0.05] border border-white/[0.06] text-[#38BDF8] text-[12px] font-medium">
+                <LinkedInIcon size={18} /> LinkedIn
+              </a>
+              <a href={personalInfo.github} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 py-3 rounded-xl bg-white/[0.05] border border-white/[0.06] text-white/80 text-[12px] font-medium">
+                <GitHubIcon size={18} /> GitHub
+              </a>
+            </div>
+          )}
           {/* Date separator */}
           <div className="text-center">
             <span className="text-[10px] text-white/50 bg-white/[0.03] px-3 py-1 rounded-full">Aujourd&apos;hui</span>

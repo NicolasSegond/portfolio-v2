@@ -36,7 +36,7 @@ export function Notification() {
                 <span className="text-[12px] font-semibold text-white/80">Portfolio</span>
                 <span className="text-[10px] text-white/50">maintenant</span>
               </div>
-              <p className="text-[12px] text-white/50 leading-snug">Bienvenue ! Explore le dock en bas pour découvrir mon parcours, mes projets et me contacter.</p>
+              <p className="text-[12px] text-white/50 leading-snug">Bienvenue ! L&apos;essentiel est dans la fenêtre ouverte. Les dossiers du bureau et le dock ouvrent le reste.</p>
             </div>
           </div>
         </motion.div>
