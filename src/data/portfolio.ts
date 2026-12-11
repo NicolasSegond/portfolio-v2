@@ -1,6 +1,15 @@
 export const personalInfo = {
   name: "Nicolas Segond",
   title: "Développeur Fullstack",
+  /** One-line pitch shown first to recruiters. */
+  headline: "Développeur Fullstack React / Symfony",
+  availability: "Disponible immédiatement",
+  contract: "CDI ou CDD",
+  location: "Lille",
+  remote: "Ouvert au remote",
+  /** Years in a company (work-study at Topo), short internships not counted. */
+  yearsExperience: 3,
+  mainStack: ["React", "Next.js", "TypeScript", "Symfony", "PHP", "Docker"],
   bio: "Je build des apps de A à Z — du design system au pipeline Kubernetes. 3 ans d'alternance en conditions réelles, un mastère en poche, et une obsession pour le code propre et les archis scalables.",
   email: "nicolassegond0@gmail.com",
   linkedin: "https://www.linkedin.com/in/nicolassegond/",
@@ -30,6 +39,7 @@ export const timeline = [
   {
     year: "2021 — 2023",
     title: "BTS SIO option SLAM",
+    level: "Bac+2",
     location: "Lycée André Malraux, Béthune",
     description: "Solutions Logicielles et Applications Métiers. Développement web, mobile et client lourd. Projets en PHP/Symfony, Java Android, C#/.NET.",
     type: "formation" as const,
@@ -51,6 +61,7 @@ export const timeline = [
   {
     year: "2023 — 2024",
     title: "Bachelor CDA (Concepteur Développeur d'Applications)",
+    level: "Bac+3",
     location: "CESI — en alternance chez Topo Marketing Group",
     description: "Formation Bac+3 en alternance. Approfondissement en conception logicielle, architecture d'applications et méthodologies agiles.",
     type: "formation" as const,
@@ -65,6 +76,7 @@ export const timeline = [
   {
     year: "2024 — 2026",
     title: "Mastère MAALSI",
+    level: "Bac+5",
     location: "CESI — en alternance chez Topo Marketing Group",
     description: "Manager en Architecture et Applications Logicielles des Systèmes d'Information. Bac+5 en alternance. Architecture logicielle (Micro-service...), management SI, sécurité, DevOps.",
     type: "formation" as const,
@@ -73,35 +85,28 @@ export const timeline = [
 
 export const projects = [
   {
-    slug: "portfolio-v2",
-    title: "Portfolio v2",
-    subtitle: "Site personnel — design macOS",
-    category: "personnel",
-    year: "2025",
-    description: "Portfolio interactif reproduisant l'environnement macOS : fenêtres draggables, dock, terminal, animations fluides. Construit avec Next.js, Tailwind CSS et Framer Motion.",
-    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion"],
-    image: "/projects/portfolio-v2.webp",
-    repo: "https://github.com/NicolasSegond/porfolio-v2",
-    demo: "https://nicolassegond.fr",
-    details: {
-      context: "Projet personnel de refonte complète de mon portfolio. L'idée : reproduire un environnement macOS dans le navigateur pour présenter mon parcours, mes projets et mes compétences de manière originale.",
-      features: [
-        "Interface macOS complète : fenêtres draggables et redimensionnables, dock, barre de menu",
-        "Animations fluides avec Framer Motion (transitions, ouverture/fermeture de fenêtres)",
-        "Terminal interactif avec commandes personnalisées",
-        "Navigation façon Safari avec vue liste et vue détail des projets",
-        "Design responsive (adaptation mobile automatique)",
-        "Déploiement Docker avec hot-reload",
-      ],
-      role: "Développeur fullstack — design, développement et déploiement du projet de A à Z.",
-    },
-  },
-  {
     slug: "microservice-collection",
     title: "MicroService Collection",
     subtitle: "Plateforme marketplace microservices",
     category: "etude",
     year: "2025",
+    frame: "Mastère MAALSI · CESI",
+    team: "En groupe",
+    learnings: [
+      "Découper une application en services autonomes qui ne communiquent que par événements (Kafka)",
+      "Mettre en place une authentification OAuth2 / OIDC complète avec Keycloak derrière une API Gateway",
+      "Industrialiser un projet : CI/CD avec tests de qualité et de sécurité, déploiement Kubernetes, monitoring",
+    ],
+    // Built from the description / features above: request path left → right, then cross-cutting infra
+    architecture: {
+      flow: [
+        { title: "Client", items: ["Front React"] },
+        { title: "Entrée & sécurité", items: ["API Gateway Traefik", "Keycloak (OAuth2 / OIDC)", "Ory Oathkeeper (JWT)"] },
+        { title: "Services", items: ["Symfony / API Platform", "1 base PostgreSQL par service"] },
+        { title: "Événements", items: ["Apache Kafka", "aucun appel direct entre services"] },
+      ],
+      cross: { title: "Infra & qualité", items: ["Kubernetes (Kustomize)", "Prometheus · Grafana · AlertManager", "GitHub Actions · SonarCloud · OWASP ZAP · JMeter"] },
+    },
     description: "POC d'une plateforme marketplace moderne construite avec une architecture microservices event-driven. Communication asynchrone via Kafka, authentification OAuth2/OIDC avec Keycloak, déploiement Kubernetes.",
     tech: ["Symfony", "React", "Kafka", "Keycloak", "Kubernetes", "Docker"],
     image: "/projects/microservice-collection.webp",
@@ -128,6 +133,21 @@ export const projects = [
     subtitle: "Plateforme de partage de ressources",
     category: "etude",
     year: "2024",
+    frame: "Bachelor CDA · CESI",
+    team: "En groupe",
+    learnings: [
+      "Concevoir une API consommée par deux clients différents : une application web et une application mobile",
+      "Gérer une authentification par tokens avec renouvellement (refresh tokens)",
+      "Développer une application mobile multiplateforme avec Flutter",
+    ],
+    architecture: {
+      flow: [
+        { title: "Clients", items: ["Application web React", "Application mobile Flutter"] },
+        { title: "Backend", items: ["API PHP", "Tokens + refresh tokens"] },
+        { title: "Données", items: ["MySQL"] },
+      ],
+      cross: { title: "Déploiement", items: ["Docker (API + front sur réseau bridge)"] },
+    },
     description: "Plateforme fullstack de partage de ressources relationnelles avec API PHP, application web React et application mobile Flutter, le tout orchestré avec Docker.",
     tech: ["PHP", "React", "Flutter", "Docker", "MySQL"],
     image: "/projects/ressources-relationnelles.webp",
@@ -149,11 +169,64 @@ export const projects = [
     },
   },
   {
+    slug: "portfolio-v2",
+    title: "Portfolio v2",
+    subtitle: "Site personnel — design macOS",
+    category: "personnel",
+    year: "2025",
+    frame: "Projet personnel",
+    team: "Solo",
+    learnings: [
+      "Concevoir une interface originale tout en la gardant lisible pour un visiteur pressé",
+      "Optimiser les performances pour les PC et téléphones peu puissants",
+      "Proposer deux expériences adaptées, bureau macOS sur PC et écran d'accueil iPhone sur mobile",
+    ],
+    architecture: {
+      flow: [
+        { title: "Navigateur", items: ["Interface macOS (PC)", "Interface iPhone (mobile)"] },
+        { title: "Next.js", items: ["Rendu serveur React", "Route /api/github"] },
+        { title: "Externe", items: ["API GitHub (stats, contributions)"] },
+      ],
+      cross: { title: "Déploiement", items: ["Vercel", "Docker en local (hot reload)"] },
+    },
+    description: "Portfolio interactif reproduisant l'environnement macOS : fenêtres draggables, dock, terminal, animations fluides. Construit avec Next.js, Tailwind CSS et Framer Motion.",
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    image: "/projects/portfolio-v2.webp",
+    repo: "https://github.com/NicolasSegond/porfolio-v2",
+    demo: "https://nicolassegond.fr",
+    details: {
+      context: "Projet personnel de refonte complète de mon portfolio. L'idée : reproduire un environnement macOS dans le navigateur pour présenter mon parcours, mes projets et mes compétences de manière originale.",
+      features: [
+        "Interface macOS complète : fenêtres draggables et redimensionnables, dock, barre de menu",
+        "Animations fluides avec Framer Motion (transitions, ouverture/fermeture de fenêtres)",
+        "Terminal interactif avec commandes personnalisées",
+        "Navigation façon Safari avec vue liste et vue détail des projets",
+        "Design responsive (adaptation mobile automatique)",
+        "Déploiement Docker avec hot-reload",
+      ],
+      role: "Développeur fullstack — design, développement et déploiement du projet de A à Z.",
+    },
+  },
+  {
     slug: "gsb-extranet",
     title: "GSB Extranet",
     subtitle: "Application web de gestion de frais",
     category: "etude",
     year: "2022",
+    frame: "BTS SIO SLAM",
+    team: "En groupe",
+    learnings: [
+      "Structurer une application web en MVC avec Symfony",
+      "Modéliser un processus métier avec des états (créée, clôturée, validée, remboursée)",
+      "Adapter les droits et les écrans selon le rôle de l'utilisateur",
+    ],
+    architecture: {
+      flow: [
+        { title: "Interface", items: ["Bootstrap", "Rôles visiteur / comptable"] },
+        { title: "Application", items: ["PHP / Symfony (MVC)"] },
+        { title: "Données", items: ["MySQL"] },
+      ],
+    },
     description: "Application complète pour la gestion des frais des visiteurs médicaux du laboratoire Galaxy Swiss Bourdin. Système d'authentification, CRUD des fiches de frais avec états, interface comptable.",
     tech: ["PHP", "Symfony", "MySQL", "Bootstrap", "MVC"],
     image: "/projects/photo-gsb.webp",
@@ -176,6 +249,18 @@ export const projects = [
     subtitle: "Application Android",
     category: "etude",
     year: "2023",
+    frame: "BTS SIO SLAM",
+    team: "En groupe",
+    learnings: [
+      "Développer une application Android native en Java",
+      "Gérer un mode hors-ligne et la synchronisation avec une API REST",
+    ],
+    architecture: {
+      flow: [
+        { title: "Mobile", items: ["Application Android (Java)", "SQLite local (hors-ligne)"] },
+        { title: "Serveur", items: ["API REST GSB"] },
+      ],
+    },
     description: "Version mobile permettant aux visiteurs médicaux de saisir leurs frais en déplacement. Synchronisation API REST, mode hors-ligne, Material Design.",
     tech: ["Java", "Android Studio", "API REST", "SQLite"],
     image: "/projects/gsbmobile.webp",
@@ -198,6 +283,18 @@ export const projects = [
     subtitle: "Application de bureau",
     category: "etude",
     year: "2022",
+    frame: "BTS SIO SLAM",
+    team: "En groupe",
+    learnings: [
+      "Développer une application de bureau en C# / .NET",
+      "Relier une interface Windows Forms à une base SQL Server",
+    ],
+    architecture: {
+      flow: [
+        { title: "Application de bureau", items: ["C# / .NET", "Windows Forms"] },
+        { title: "Données", items: ["SQL Server"] },
+      ],
+    },
     description: "Application desktop pour la gestion des visiteurs médicaux, comptes-rendus de visite et suivi des échantillons.",
     tech: ["C#", ".NET", "Windows Forms", "SQL Server"],
     image: "/projects/GSBLourd.webp",
@@ -215,6 +312,9 @@ export const projects = [
     },
   },
 ];
+
+/** Projects highlighted on the profile summary, in display order. */
+export const featuredProjects = ["microservice-collection", "ressources-relationnelles", "portfolio-v2"];
 
 export const certifications = [
   {
