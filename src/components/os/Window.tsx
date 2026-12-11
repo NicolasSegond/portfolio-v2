@@ -2,14 +2,17 @@
 
 import { motion } from "framer-motion";
 import { useRef, useState, useCallback, useLayoutEffect } from "react";
-import { MOBILE_TAB_BAR_H } from "./Dock";
 
 const MENUBAR_H = 25;
+/** Room kept free on each side for the desktop icons column (right) — mirrored left to stay centered. */
+const SIDE_GUTTER = 120;
+/** Room kept free at the bottom for the dock. */
+const DOCK_H = 84;
+const GAP = 12;
 
 type Props = {
   id: string;
-  isMobile: boolean;
-  /** Owned by Desktop (single source of truth); always true on mobile. */
+  /** Owned by Desktop (single source of truth). */
   maximized: boolean;
   /** Whether this is the front-most window (drives the macOS active/inactive look). */
   focused: boolean;
@@ -26,7 +29,6 @@ type Props = {
 
 export function Window({
   id,
-  isMobile,
   maximized,
   focused,
   title,
@@ -42,13 +44,19 @@ export function Window({
   const [size, setSize] = useState(defaultSize);
   const [pos, setPos] = useState({ x: 0, y: MENUBAR_H });
 
-  // Center the window once mounted. The viewport size is only known on the client, so this
+  // Fit the default size to the viewport (between the menu bar and the dock, clear of the
+  // desktop icons), then center. The viewport size is only known on the client, so this
   // can't be the initial state without a server/client hydration mismatch (the profile window
   // is server-rendered). Layout effect = applied before paint, so no visible jump.
   useLayoutEffect(() => {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const availH = vh - MENUBAR_H - DOCK_H - 2 * GAP;
+    const w = Math.max(520, Math.min(defaultSize.w, vw - 2 * SIDE_GUTTER));
+    const h = Math.max(380, Math.min(defaultSize.h, availH));
+    setSize({ w, h });
     setPos({
-      x: Math.max(0, (window.innerWidth - defaultSize.w) / 2),
-      y: Math.max(MENUBAR_H, (window.innerHeight - defaultSize.h) / 2),
+      x: Math.max(0, (vw - w) / 2),
+      y: MENUBAR_H + GAP + Math.max(0, (availH - h) / 2),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once, on mount only
   }, []);
@@ -148,7 +156,6 @@ export function Window({
   );
 
   const toggleMaximize = () => {
-    if (isMobile) return;
     const next = !maximized;
     if (next) {
       preMax.current = { pos, size };
@@ -159,9 +166,8 @@ export function Window({
     onMaximizeChange(next);
   };
 
-  const bottomInset = isMobile ? MOBILE_TAB_BAR_H : 0;
   const style: React.CSSProperties = maximized
-    ? { zIndex, position: "absolute", left: 0, top: MENUBAR_H, width: "100vw", height: `calc(100vh - ${MENUBAR_H}px - ${bottomInset}px)`, borderRadius: 0, transition: "left .3s ease, top .3s ease, width .3s ease, height .3s ease, border-radius .2s ease" }
+    ? { zIndex, position: "absolute", left: 0, top: MENUBAR_H, width: "100vw", height: `calc(100dvh - ${MENUBAR_H}px)`, borderRadius: 0, transition: "left .3s ease, top .3s ease, width .3s ease, height .3s ease, border-radius .2s ease" }
     : { zIndex, position: "absolute", left: pos.x, top: pos.y, width: size.w, height: size.h, borderRadius: 12, transition: "border-radius .2s ease" };
 
   return (
@@ -175,44 +181,32 @@ export function Window({
       className="flex flex-col overflow-hidden"
       onPointerDown={onFocus}
     >
-      {isMobile ? (
-        <div
-          className="h-[28px] flex items-center justify-center shrink-0 select-none"
-          style={{ background: "linear-gradient(to bottom, #3c3c4a, #333342)", borderBottom: "0.5px solid rgba(0,0,0,0.4)" }}
-        >
-          <div className="flex items-center gap-[6px]">
-            <span className="text-white/50" style={{ fontSize: 11 }}>{icon}</span>
-            <span className="text-[12px] text-white/50 truncate max-w-[250px]" style={{ fontWeight: 500 }}>{title}</span>
-          </div>
+      <div
+        className="h-[28px] flex items-center shrink-0 select-none"
+        style={{ background: focused ? "linear-gradient(to bottom, #3c3c4a, #333342)" : "#2a2a38", borderBottom: "0.5px solid rgba(0,0,0,0.4)", cursor: "default" }}
+        onPointerDown={onDragStart}
+        onDoubleClick={toggleMaximize}
+      >
+        <div className="flex items-center ml-[7px] gap-[8px]" onPointerDown={(e) => e.stopPropagation()}>
+          <button onClick={onClose} aria-label="Fermer la fenêtre" className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#ed6a5f" : "#ddd", border: `0.5px solid ${focused ? "#e24b41" : "#d1d0d2"}` }}>
+            <svg width="6" height="6" viewBox="0 0 6 6" className="opacity-0 group-hover:opacity-100"><path d="M0.5 0.5L5.5 5.5M5.5 0.5L0.5 5.5" stroke={focused ? "#4a0002" : "#666"} strokeWidth="1.1" /></svg>
+          </button>
+          <button onClick={onMinimize} aria-label="Réduire la fenêtre" className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#f6be50" : "#ddd", border: `0.5px solid ${focused ? "#e1a73e" : "#d1d0d2"}` }}>
+            <svg width="6" height="1.5" viewBox="0 0 6 1.5" className="opacity-0 group-hover:opacity-100"><path d="M0.5 0.75H5.5" stroke={focused ? "#995700" : "#666"} strokeWidth="1.1" /></svg>
+          </button>
+          <button onClick={toggleMaximize} aria-label={maximized ? "Restaurer la fenêtre" : "Agrandir la fenêtre"} className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#61c555" : "#ddd", border: `0.5px solid ${focused ? "#2dac2f" : "#d1d0d2"}` }}>
+            <svg width="6" height="6" viewBox="0 0 6 6" className="opacity-0 group-hover:opacity-100"><path d="M0.5 3.5V5.5H2.5M5.5 2.5V0.5H3.5" stroke={focused ? "#006500" : "#666"} strokeWidth="1" fill="none" /></svg>
+          </button>
         </div>
-      ) : (
-        <div
-          className="h-[28px] flex items-center shrink-0 select-none"
-          style={{ background: focused ? "linear-gradient(to bottom, #3c3c4a, #333342)" : "#2a2a38", borderBottom: "0.5px solid rgba(0,0,0,0.4)", cursor: "default" }}
-          onPointerDown={onDragStart}
-          onDoubleClick={toggleMaximize}
-        >
-          <div className="flex items-center ml-[7px] gap-[8px]" onPointerDown={(e) => e.stopPropagation()}>
-            <button onClick={onClose} aria-label="Fermer la fenêtre" className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#ed6a5f" : "#ddd", border: `0.5px solid ${focused ? "#e24b41" : "#d1d0d2"}` }}>
-              <svg width="6" height="6" viewBox="0 0 6 6" className="opacity-0 group-hover:opacity-100"><path d="M0.5 0.5L5.5 5.5M5.5 0.5L0.5 5.5" stroke={focused ? "#4a0002" : "#666"} strokeWidth="1.1" /></svg>
-            </button>
-            <button onClick={onMinimize} aria-label="Réduire la fenêtre" className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#f6be50" : "#ddd", border: `0.5px solid ${focused ? "#e1a73e" : "#d1d0d2"}` }}>
-              <svg width="6" height="1.5" viewBox="0 0 6 1.5" className="opacity-0 group-hover:opacity-100"><path d="M0.5 0.75H5.5" stroke={focused ? "#995700" : "#666"} strokeWidth="1.1" /></svg>
-            </button>
-            <button onClick={toggleMaximize} aria-label={maximized ? "Restaurer la fenêtre" : "Agrandir la fenêtre"} className="w-[13px] h-[13px] rounded-full flex items-center justify-center group" style={{ background: focused ? "#61c555" : "#ddd", border: `0.5px solid ${focused ? "#2dac2f" : "#d1d0d2"}` }}>
-              <svg width="6" height="6" viewBox="0 0 6 6" className="opacity-0 group-hover:opacity-100"><path d="M0.5 3.5V5.5H2.5M5.5 2.5V0.5H3.5" stroke={focused ? "#006500" : "#666"} strokeWidth="1" fill="none" /></svg>
-            </button>
-          </div>
-          <div className="flex-1 flex items-center justify-center gap-[6px] pointer-events-none -ml-[55px]">
-            <span className="text-white/50" style={{ fontSize: 11 }}>{icon}</span>
-            <span className="text-[12px] text-white/55 truncate max-w-[250px]" style={{ fontWeight: 500 }}>{title}</span>
-          </div>
+        <div className="flex-1 flex items-center justify-center gap-[6px] pointer-events-none -ml-[55px]">
+          <span className="text-white/50" style={{ fontSize: 11 }}>{icon}</span>
+          <span className="text-[12px] text-white/55 truncate max-w-[250px]" style={{ fontWeight: 500 }}>{title}</span>
         </div>
-      )}
+      </div>
 
       <div className="flex-1 overflow-hidden bg-[#1e1e2e]">{children}</div>
 
-      {!maximized && !isMobile && <>
+      {!maximized && <>
         <div className="absolute top-0 left-[6px] right-[6px] h-[4px] cursor-ns-resize z-10" onPointerDown={(e) => onEdgeResize(e, { top: true })} />
         <div className="absolute bottom-0 left-[6px] right-[6px] h-[4px] cursor-ns-resize z-10" onPointerDown={(e) => onEdgeResize(e, { bottom: true })} />
         <div className="absolute left-0 top-[6px] bottom-[6px] w-[4px] cursor-ew-resize z-10" onPointerDown={(e) => onEdgeResize(e, { left: true })} />

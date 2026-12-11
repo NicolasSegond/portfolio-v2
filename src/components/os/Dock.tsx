@@ -2,10 +2,10 @@
 
 import { motion } from "framer-motion";
 
-export type AppId = "profil" | "projets" | "parcours" | "terminal" | "certifs" | "contact";
+export type AppId = "profil" | "projets" | "parcours" | "terminal" | "certifs" | "contact" | "readme";
 
 /* macOS squircle path (Apple's superellipse, not a simple rounded rect) */
-const squircle = "M22.8 0h74.4C109.5 0 120 10.5 120 22.8v74.4c0 12.3-10.5 22.8-22.8 22.8H22.8C10.5 120 0 109.5 0 97.2V22.8C0 10.5 10.5 0 22.8 0z";
+export const squircle = "M22.8 0h74.4C109.5 0 120 10.5 120 22.8v74.4c0 12.3-10.5 22.8-22.8 22.8H22.8C10.5 120 0 109.5 0 97.2V22.8C0 10.5 10.5 0 22.8 0z";
 
 /* Finder — the iconic two-tone blue face */
 function FinderIcon() {
@@ -174,60 +174,19 @@ function PreviewIcon() {
   );
 }
 
-const apps: { id: AppId | "cv"; icon: React.ReactNode; label: string; shortLabel: string }[] = [
-  { id: "profil", icon: <FinderIcon />, label: "Finder — Profil", shortLabel: "Profil" },
-  { id: "projets", icon: <SafariIcon />, label: "Safari — Projets", shortLabel: "Projets" },
-  { id: "contact", icon: <MessagesIcon />, label: "Messages — Contact", shortLabel: "Contact" },
-  { id: "parcours", icon: <NotesIcon />, label: "Notes — Parcours", shortLabel: "Parcours" },
+/** Every launcher entry, shared by the desktop dock and the mobile home screen. "cv" opens the PDF. */
+export type LauncherId = AppId | "cv";
+export const apps: { id: LauncherId; icon: React.ReactNode; label: string; shortLabel: string }[] = [
+  { id: "profil", icon: <FinderIcon />, label: "Profil", shortLabel: "Profil" },
+  { id: "projets", icon: <SafariIcon />, label: "Projets", shortLabel: "Projets" },
+  { id: "contact", icon: <MessagesIcon />, label: "Contact", shortLabel: "Contact" },
+  { id: "parcours", icon: <NotesIcon />, label: "Parcours", shortLabel: "Parcours" },
   { id: "terminal", icon: <TerminalIcon />, label: "Terminal", shortLabel: "Terminal" },
-  { id: "certifs", icon: <PhotosIcon />, label: "Photos — Certifications", shortLabel: "Certifs" },
-  { id: "cv", icon: <PreviewIcon />, label: "Aperçu — Télécharger CV", shortLabel: "CV" },
+  { id: "certifs", icon: <PhotosIcon />, label: "Certifications", shortLabel: "Certifs" },
+  { id: "cv", icon: <PreviewIcon />, label: "Mon CV (PDF)", shortLabel: "CV" },
 ];
 
-export const MOBILE_TAB_BAR_H = 62;
-
-export function Dock({ openApps, onOpen, isMobile, activeApp }: { openApps: AppId[]; onOpen: (id: AppId) => void; isMobile?: boolean; activeApp?: AppId }) {
-  if (isMobile) {
-    return (
-      <div className="fixed bottom-0 left-0 right-0 z-[200] flex justify-center" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div
-          className="glass-dock flex items-end mx-2 mb-[6px]"
-          style={{
-            padding: "5px 8px",
-            gap: "2px",
-            borderRadius: 18,
-            border: "0.5px solid rgba(255,255,255,0.25)",
-            boxShadow: "0 8px 40px rgba(0,0,0,0.25), inset 0 0.5px 0 rgba(255,255,255,0.2)",
-          }}
-        >
-          {apps.map((app) => {
-            const isActive = activeApp === app.id;
-            return (
-              <motion.button
-                key={app.id}
-                aria-label={app.label}
-                aria-current={isActive ? "page" : undefined}
-                onClick={() => {
-                  if (app.id === "cv") { window.open("/CV.pdf", "_blank"); return; }
-                  onOpen(app.id as AppId);
-                }}
-                whileTap={{ scale: 0.85 }}
-                className="relative flex flex-col items-center"
-              >
-                <div className={`w-[40px] h-[40px] transition-opacity ${isActive ? "opacity-100" : "opacity-60"}`}>
-                  {app.icon}
-                </div>
-                {isActive && (
-                  <div className="w-[4px] h-[4px] rounded-full bg-white/50 mt-[2px]" />
-                )}
-              </motion.button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-
+export function Dock({ openApps, onOpen }: { openApps: AppId[]; onOpen: (id: AppId) => void }) {
   return (
     <motion.div
       initial={{ y: 80, opacity: 0 }}
