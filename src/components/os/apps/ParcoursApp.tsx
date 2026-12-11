@@ -44,7 +44,8 @@ export function ParcoursApp() {
             <div key={i} className="flex gap-3 py-3 border-b border-white/[0.04] last:border-0 group">
               <div className="flex items-start gap-2 shrink-0 pt-0.5">
                 <span className="text-[#22C55E]">*</span>
-                <span className="text-[#EAB308]">{hash(i)}</span>
+                {/* Fake commit hash: flavour only, dropped when width is tight */}
+                {!compact && <span className="text-[#EAB308]">{hash(i)}</span>}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
