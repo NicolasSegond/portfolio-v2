@@ -1,93 +1,52 @@
 import type { AppId } from "@/components/os/Dock";
-import { personalInfo, projects } from "@/data/portfolio";
+import { projects } from "@/data/portfolio";
+import { pageTexts, projectPageText, type PageId, type PageText } from "@/data/pages";
 
 /**
  * Every shareable URL of the site. The site is one page (the desktop): a URL only says which
  * window is in front, on which tab or project. Desktop / MobileHome keep the address bar in
  * sync with the window in front, and `app/[[...path]]` opens the right one from a shared link.
+ *
+ * Page titles and descriptions are in data/pages.ts.
  */
 
 export type ProfileTab = "profil" | "skills" | "stats";
 
-/** What a URL opens. */
+/** What a URL opens. No tab means the window's first page (the profile's "À propos"). */
 export type AppRoute = { app: AppId; tab?: ProfileTab; slug?: string };
 
-type RouteInfo = { route: AppRoute; title: string; description: string; inSitemap: boolean };
+type RouteEntry = { path: string; route: AppRoute; inSitemap: boolean };
 
-const fullName = personalInfo.name;
+/** One entry per page of data/pages.ts: TypeScript flags a page missing on either side. */
+const staticRoutes = {
+  accueil: { path: "/", route: { app: "profil" }, inSitemap: true },
+  competences: { path: "/competences", route: { app: "profil", tab: "skills" }, inSitemap: true },
+  statistiques: { path: "/statistiques", route: { app: "profil", tab: "stats" }, inSitemap: true },
+  projets: { path: "/projets", route: { app: "projets" }, inSitemap: true },
+  parcours: { path: "/parcours", route: { app: "parcours" }, inSitemap: true },
+  certifications: { path: "/certifications", route: { app: "certifs" }, inSitemap: true },
+  contact: { path: "/contact", route: { app: "contact" }, inSitemap: true },
+  terminal: { path: "/terminal", route: { app: "terminal" }, inSitemap: false },
+} satisfies Record<PageId, RouteEntry>;
 
-const staticRoutes: Record<string, RouteInfo> = {
-  "/": {
-    route: { app: "profil", tab: "profil" },
-    title: `${fullName} — ${personalInfo.title}`,
-    description: `Portfolio interactif de ${fullName}, développeur fullstack (React, Next.js, Symfony, microservices). Projets, parcours, certifications et contact.`,
+const entries: (RouteEntry & PageText)[] = [
+  ...(Object.keys(staticRoutes) as PageId[]).map((id) => ({ ...staticRoutes[id], ...pageTexts[id] })),
+  ...projects.map((p) => ({
+    path: `/projets/${p.slug}`,
+    route: { app: "projets" as const, slug: p.slug },
     inSitemap: true,
-  },
-  "/competences": {
-    route: { app: "profil", tab: "skills" },
-    title: `Compétences — ${fullName}`,
-    description: `Les compétences techniques de ${fullName} : ${personalInfo.mainStack.join(", ")}, microservices, DevOps et monitoring.`,
-    inSitemap: true,
-  },
-  "/statistiques": {
-    route: { app: "profil", tab: "stats" },
-    title: `Statistiques GitHub — ${fullName}`,
-    description: `Activité GitHub de ${fullName} : contributions, dépôts et langages utilisés.`,
-    inSitemap: true,
-  },
-  "/projets": {
-    route: { app: "projets" },
-    title: `Projets — ${fullName}`,
-    description: `Les projets de ${fullName} présentés en études de cas : contexte, architecture, rôle et apprentissages.`,
-    inSitemap: true,
-  },
-  "/parcours": {
-    route: { app: "parcours" },
-    title: `Parcours — ${fullName}`,
-    description: `Formations et expériences de ${fullName}, du BTS SIO au Mastère MAALSI en alternance.`,
-    inSitemap: true,
-  },
-  "/certifications": {
-    route: { app: "certifs" },
-    title: `Certifications — ${fullName}`,
-    description: `Les certifications obtenues par ${fullName}.`,
-    inSitemap: true,
-  },
-  "/contact": {
-    route: { app: "contact" },
-    title: `Contact — ${fullName}`,
-    description: `Contacter ${fullName} : ${personalInfo.availability.toLowerCase()}, ${personalInfo.contract}, ${personalInfo.location}.`,
-    inSitemap: true,
-  },
-  "/terminal": {
-    route: { app: "terminal" },
-    title: `Terminal — ${fullName}`,
-    description: `Le terminal interactif du portfolio de ${fullName}.`,
-    inSitemap: false,
-  },
-};
-
-const projectRoutes: Record<string, RouteInfo> = Object.fromEntries(
-  projects.map((p) => [
-    `/projets/${p.slug}`,
-    {
-      route: { app: "projets", slug: p.slug },
-      title: `${p.title} — ${p.subtitle} · ${fullName}`,
-      description: p.description,
-      inSitemap: true,
-    },
-  ]),
-);
-
-const allRoutes: Record<string, RouteInfo> = { ...staticRoutes, ...projectRoutes };
+    ...projectPageText(p),
+  })),
+];
 
 /** Every path the site serves, "/" included. */
-export const allPaths = Object.keys(allRoutes);
+export const allPaths = entries.map((e) => e.path);
 
-export const sitemapPaths = allPaths.filter((p) => allRoutes[p].inSitemap);
+export const sitemapPaths = entries.filter((e) => e.inSitemap).map((e) => e.path);
 
-export function routeInfo(path: string): RouteInfo | undefined {
-  return allRoutes[path];
+/** What a URL opens, with its title and description. Undefined for an unknown URL. */
+export function routeInfo(path: string) {
+  return entries.find((e) => e.path === path);
 }
 
 /**
