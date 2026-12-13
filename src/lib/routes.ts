@@ -7,7 +7,8 @@ import { pageTexts, projectPageText, type PageId, type PageText } from "@/data/p
  * window is in front, on which tab or project. Desktop / MobileHome keep the address bar in
  * sync with the window in front, and `app/[[...path]]` opens the right one from a shared link.
  *
- * Page titles and descriptions are in data/pages.ts.
+ * The table below is the only place a URL is written: `routeInfo` reads it from URL to window,
+ * `pathFor` from window to URL. Page titles and descriptions are in data/pages.ts.
  */
 
 export type ProfileTab = "profil" | "skills" | "stats";
@@ -49,25 +50,16 @@ export function routeInfo(path: string) {
   return entries.find((e) => e.path === path);
 }
 
+/** The profile's first tab is its default page: it has no tab in the table. */
+const tabOf = (r: AppRoute) => (r.tab === "profil" ? undefined : r.tab);
+
 /**
  * The URL of a window. Null for windows that have none (the "Lisez-moi" note):
  * the address bar then keeps the previous URL.
  */
 export function pathFor(route: AppRoute): string | null {
-  switch (route.app) {
-    case "profil":
-      return route.tab === "skills" ? "/competences" : route.tab === "stats" ? "/statistiques" : "/";
-    case "projets":
-      return route.slug ? `/projets/${route.slug}` : "/projets";
-    case "parcours":
-      return "/parcours";
-    case "certifs":
-      return "/certifications";
-    case "contact":
-      return "/contact";
-    case "terminal":
-      return "/terminal";
-    default:
-      return null;
-  }
+  const match = entries.find(
+    (e) => e.route.app === route.app && tabOf(e.route) === tabOf(route) && e.route.slug === route.slug,
+  );
+  return match?.path ?? null;
 }
