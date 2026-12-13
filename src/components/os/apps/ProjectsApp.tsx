@@ -6,6 +6,7 @@ import Image from "next/image";
 import { projects, projectCategories } from "@/data/portfolio";
 import { motion, AnimatePresence } from "framer-motion";
 import { ProjectDetail } from "./ProjectDetail";
+import { useReportRoute } from "@/components/os/OpenAppContext";
 
 const tagColors = ["bg-accent/15 text-accent", "bg-[#E11D48]/15 text-[#E11D48]", "bg-[#0284C7]/15 text-[#0284C7]", "bg-[#EA580C]/15 text-[#EA580C]", "bg-[#059669]/15 text-[#059669]"];
 
@@ -20,6 +21,7 @@ export function ProjectsApp({ initialSlug }: { initialSlug?: string | null }) {
   const [page, setPage] = useState(0);
   const [slideDir, setSlideDir] = useState(1);
   const scrollRef = useRef<HTMLDivElement>(null);
+  useReportRoute("projets", { slug: selected?.slug });
   // Previous / next project from a detail page: start the new one at its top
   const showProject = (p: Project) => {
     setSelected(p);

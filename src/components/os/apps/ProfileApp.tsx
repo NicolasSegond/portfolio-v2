@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import { personalInfo, skills, projects, timeline, featuredProjects } from "@/data/portfolio";
-import { useOpenApp, useOpenProject } from "@/components/os/OpenAppContext";
+import { useOpenApp, useOpenProject, useReportRoute } from "@/components/os/OpenAppContext";
+import type { ProfileTab } from "@/lib/routes";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 import { ChevronRight, Clock, Star, Tag, HardDrive, User, Code, BarChart3, FolderGit2, Zap, Briefcase, MapPin, FileDown, Mail, ArrowRight, GraduationCap } from "lucide-react";
@@ -21,8 +22,10 @@ const mainProjects = featuredProjects
   .map((slug) => projects.find((p) => p.slug === slug))
   .filter((p): p is (typeof projects)[number] => Boolean(p));
 
-export function ProfileApp() {
-  const [tab, setTab] = useState("profil");
+/** `initialTab`: the tab a URL asked for (/competences, /statistiques), or the one last left open. */
+export function ProfileApp({ initialTab = "profil" }: { initialTab?: ProfileTab }) {
+  const [tab, setTab] = useState<ProfileTab>(initialTab);
+  useReportRoute("profil", { tab });
   const { ref: containerRef, compact, width } = useContainerWidth();
   const wide = width >= 900;
   const github = useGitHubStats();
@@ -55,7 +58,7 @@ export function ProfileApp() {
               return "href" in item && item.href ? (
                 <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" className={className}>{content}</a>
               ) : (
-                <button key={item.id} onClick={() => setTab(item.id)} aria-current={isActive ? "page" : undefined} className={className}>{content}</button>
+                <button key={item.id} onClick={() => setTab(item.id as ProfileTab)} aria-current={isActive ? "page" : undefined} className={className}>{content}</button>
               );
             })}
           </div>
@@ -78,11 +81,11 @@ export function ProfileApp() {
 
         {compact && (
           <div className="flex gap-1 px-4 py-2 bg-[#1e1e2e] border-b border-white/[0.06] shrink-0">
-            {[
+            {([
               { id: "profil", label: "À propos" },
               { id: "skills", label: "Compétences" },
               { id: "stats", label: "Statistiques" },
-            ].map((t) => (
+            ] as const).map((t) => (
               <button key={t.id} onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined} className={`px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all ${tab === t.id ? "bg-[#3B82F6]/20 text-white" : "text-white/60"}`}>
                 {t.label}
               </button>

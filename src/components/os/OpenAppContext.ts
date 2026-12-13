@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext } from "react";
+import { createContext, useCallback, useContext, useEffect } from "react";
 import type { AppId } from "./Dock";
+import type { AppRoute } from "@/lib/routes";
 
 /** Lets an app open another one (e.g. shortcuts on the profile summary). Provided by Desktop / MobileHome. */
 export const OpenAppContext = createContext<(id: AppId) => void>(() => {});
@@ -22,4 +23,17 @@ export function useOpenProject() {
     request(slug);
     openApp("projets");
   }, [openApp, request]);
+}
+
+/**
+ * Apps with inner pages (profile tabs, project detail) report where they are, so the address
+ * bar can follow (see lib/routes.ts). Provided by Desktop.
+ */
+export const ReportRouteContext = createContext<(route: AppRoute) => void>(() => {});
+
+/** Reports the app's current page; call it with the values that make up the route. */
+export function useReportRoute(app: AppId, extra: Omit<AppRoute, "app"> = {}) {
+  const report = useContext(ReportRouteContext);
+  const { tab, slug } = extra;
+  useEffect(() => { report({ app, tab, slug }); }, [report, app, tab, slug]);
 }

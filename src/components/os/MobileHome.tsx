@@ -7,6 +7,8 @@ import { personalInfo } from "@/data/portfolio";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 import { apps, squircle, type AppId } from "./Dock";
 import { OpenAppContext } from "./OpenAppContext";
+import { useAddressBar } from "./useAddressBar";
+import { pathFor, type AppRoute } from "@/lib/routes";
 
 type HomeItem =
   | { kind: "app"; id: AppId }
@@ -55,21 +57,29 @@ function readHistoryApp(): AppId | null {
 }
 
 /**
- * iPhone-style mobile UI. Like on desktop, the profile (the summary) is open on arrival.
+ * iPhone-style mobile UI. Like on desktop, the app the URL names (the profile on "/") is open on arrival.
  * Back to the home screen: "‹ Accueil", swiping the home bar up, or the phone's back gesture
  * (each opened app is a history entry).
  */
-export function MobileHome({ appViews, onLaunchProjects }: { appViews: Record<AppId, React.ReactNode>; onLaunchProjects: () => void }) {
-  const [current, setCurrent] = useState<AppId | null>("profil");
+export function MobileHome({ appViews, routes, initialApp, onLaunchProjects }: {
+  appViews: Record<AppId, React.ReactNode>;
+  /** Where each app is (tab, project), see Desktop. */
+  routes: Partial<Record<AppId, AppRoute>>;
+  initialApp: AppId;
+  onLaunchProjects: () => void;
+}) {
+  const [current, setCurrent] = useState<AppId | null>(initialApp);
+  // The open app's URL; the home screen is "/". Apps without a URL keep the previous one.
+  useAddressBar(current ? pathFor(routes[current] ?? { app: current }) : "/");
 
   useEffect(() => {
-    // History: [home] → [profil], so "back" from the profile lands on the home screen, not off-site.
+    // History: [home] → [app], so "back" from the first app lands on the home screen, not off-site.
     window.history.replaceState({ mobileApp: null }, "");
-    window.history.pushState({ mobileApp: "profil" }, "");
+    window.history.pushState({ mobileApp: initialApp }, "");
     const onPop = () => setCurrent(readHistoryApp());
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [initialApp]);
 
   const open = useCallback((id: AppId) => {
     // Jumping app → app (e.g. profile → a project) replaces the entry: back still means home.

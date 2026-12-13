@@ -19,19 +19,21 @@ import { ReadmeApp } from "./apps/ReadmeApp";
 import { DesktopIcons } from "./DesktopIcons";
 import { useIsMobile, useLiteMode } from "./usePerf";
 import { MobileHome } from "./MobileHome";
-import { OpenAppContext, ProjectRequestContext } from "./OpenAppContext";
+import { OpenAppContext, ProjectRequestContext, ReportRouteContext } from "./OpenAppContext";
+import { useAddressBar } from "./useAddressBar";
+import { pathFor, type AppRoute } from "@/lib/routes";
 
 type WinState = { id: AppId; zIndex: number; minimized: boolean; maximized: boolean };
 
 // Window titles say what is inside (not the macOS app name). Default sizes are maxima:
-// Window shrinks them to fit the viewport. ProjectsApp is built in Desktop (it takes props).
+// Window shrinks them to fit the viewport. ProfileApp and ProjectsApp are built in Desktop (they take props).
 const appConfig: Record<AppId, {
   title: string;
   icon: React.ReactNode;
   component: React.ReactNode;
   defaultSize: { w: number; h: number };
 }> = {
-  profil: { title: "Nicolas Segond — Profil", icon: <User size={11} />, component: <ProfileApp />, defaultSize: { w: 1180, h: 860 } },
+  profil: { title: "Nicolas Segond — Profil", icon: <User size={11} />, component: null, defaultSize: { w: 1180, h: 860 } },
   projets: { title: "Projets", icon: <FolderGit2 size={11} />, component: null, defaultSize: { w: 1100, h: 680 } },
   parcours: { title: "Parcours", icon: <Briefcase size={11} />, component: <ParcoursApp />, defaultSize: { w: 1080, h: 620 } },
   terminal: { title: "Terminal — nicolas@portfolio", icon: <Terminal size={11} />, component: <TerminalApp />, defaultSize: { w: 1000, h: 580 } },
@@ -40,9 +42,10 @@ const appConfig: Record<AppId, {
   readme: { title: "Lisez-moi.txt", icon: <FileText size={11} />, component: <ReadmeApp />, defaultSize: { w: 480, h: 430 } },
 };
 
-export function Desktop() {
+/** `initialRoute`: the window (and tab / project) the URL asked for, open in front on arrival. */
+export function Desktop({ initialRoute }: { initialRoute: AppRoute }) {
   const [windows, setWindows] = useState<WinState[]>([
-    { id: "profil", zIndex: 1, minimized: false, maximized: false },
+    { id: initialRoute.app, zIndex: 1, minimized: false, maximized: false },
   ]);
   // z-index counter kept in a ref: bumping it must not trigger a re-render by itself
   const topZ = useRef(2);
@@ -50,10 +53,19 @@ export function Desktop() {
   const isMobile = useIsMobile();
   // Which project the Projects app should start on. A new nonce remounts it (see `views`);
   // launchers (dock, desktop icons, home screen) reset it so they always land on the list.
-  const [projectFocus, setProjectFocus] = useState<{ slug: string | null; nonce: number }>({ slug: null, nonce: 0 });
+  const [projectFocus, setProjectFocus] = useState<{ slug: string | null; nonce: number }>({ slug: initialRoute.slug ?? null, nonce: 0 });
   const requestProject = useCallback((slug: string | null) => setProjectFocus((f) => ({ slug, nonce: f.nonce + 1 })), []);
   const clearProjectFocus = useCallback(() => setProjectFocus((f) => (f.slug ? { ...f, slug: null } : f)), []);
   const lite = useLiteMode();
+  // Where each app is (tab, project), as reported by the apps: drives the address bar.
+  // Kept after a window closes, so the profile reopens on the tab it was left on.
+  const [routes, setRoutes] = useState<Partial<Record<AppId, AppRoute>>>({ [initialRoute.app]: initialRoute });
+  const reportRoute = useCallback((r: AppRoute) => {
+    setRoutes((prev) => {
+      const cur = prev[r.app];
+      return cur && cur.tab === r.tab && cur.slug === r.slug ? prev : { ...prev, [r.app]: r };
+    });
+  }, []);
 
   const openApp = useCallback((id: AppId) => {
     const z = topZ.current++;
@@ -94,20 +106,24 @@ export function Desktop() {
   const visibleApps = windows.filter((w) => !w.minimized);
   const views: Record<AppId, React.ReactNode> = {
     ...Object.fromEntries(Object.entries(appConfig).map(([id, cfg]) => [id, cfg.component])) as Record<AppId, React.ReactNode>,
+    profil: <ProfileApp initialTab={routes.profil?.tab} />,
     projets: <ProjectsApp key={projectFocus.nonce} initialSlug={projectFocus.slug} />,
   };
   const anyMaximized = visibleApps.some((w) => w.maximized);
   const activeApp = visibleApps.length > 0 ? visibleApps.reduce((a, b) => a.zIndex > b.zIndex ? a : b).id : undefined;
+  // The URL names the window in front; an empty desktop is the home page. MobileHome syncs its own.
+  useAddressBar(isMobile ? null : activeApp ? pathFor(routes[activeApp] ?? { app: activeApp }) : "/");
 
   return (
     <MotionConfig reducedMotion={lite ? "always" : "user"}>
+    <ReportRouteContext.Provider value={reportRoute}>
     <ProjectRequestContext.Provider value={requestProject}>
     <OpenAppContext.Provider value={openApp}>
     <div className="h-dvh w-screen overflow-hidden relative">
       <Image src="/wallpaper.webp" alt="" fill preload sizes="100vw" className="object-cover pointer-events-none select-none" />
 
       {isMobile ? (
-        <MobileHome appViews={views} onLaunchProjects={clearProjectFocus} />
+        <MobileHome appViews={views} routes={routes} initialApp={initialRoute.app} onLaunchProjects={clearProjectFocus} />
       ) : (
         // Server render always takes this branch (viewport unknown): hide it on small screens
         // until hydration swaps in the mobile home, so phones never flash the desktop UI.
@@ -155,6 +171,7 @@ export function Desktop() {
     </div>
     </OpenAppContext.Provider>
     </ProjectRequestContext.Provider>
+    </ReportRouteContext.Provider>
     </MotionConfig>
   );
 }

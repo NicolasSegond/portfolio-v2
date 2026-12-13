@@ -1,0 +1,4 @@
+/** Absolute base for canonical, OpenGraph and sitemap URLs: Vercel exposes the production domain at build time. */
+export const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
