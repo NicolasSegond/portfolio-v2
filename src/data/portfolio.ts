@@ -192,7 +192,7 @@ export const projects = [
     description: "Portfolio interactif reproduisant l'environnement macOS : fenêtres draggables, dock, terminal, animations fluides. Construit avec Next.js, Tailwind CSS et Framer Motion.",
     tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion"],
     image: "/projects/portfolio-v2.webp",
-    repo: "https://github.com/NicolasSegond/porfolio-v2",
+    repo: "https://github.com/NicolasSegond/portfolio-v2",
     demo: "https://nicolassegond.fr",
     details: {
       context: "Projet personnel de refonte complète de mon portfolio. L'idée : reproduire un environnement macOS dans le navigateur pour présenter mon parcours, mes projets et mes compétences de manière originale.",
