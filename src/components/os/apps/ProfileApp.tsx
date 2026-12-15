@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { personalInfo, skills, projects, timeline, featuredProjects } from "@/data/portfolio";
 import { AppLink } from "@/components/os/AppLink";
+import { CopyEmailButton } from "@/components/os/CopyEmailButton";
 import type { ProfileTab } from "@/lib/routes";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
@@ -119,6 +120,7 @@ export function ProfileApp({ tab = "profil" }: { tab?: ProfileTab }) {
                     <a href={`mailto:${personalInfo.email}`} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/[0.08] border border-white/[0.08] text-white/85 text-[13px] font-medium hover:bg-white/[0.14] transition-colors">
                       <Mail size={14} aria-hidden="true" /> Me contacter
                     </a>
+                    <CopyEmailButton className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/[0.08] border border-white/[0.08] text-white/85 text-[13px] font-medium hover:bg-white/[0.14] transition-colors" />
                     <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/[0.08] border border-white/[0.08] text-white/85 text-[13px] font-medium hover:bg-white/[0.14] transition-colors">
                       <LinkedInIcon size={14} />{!compact && " LinkedIn"}
                     </a>

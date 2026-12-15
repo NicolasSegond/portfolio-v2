@@ -6,6 +6,7 @@ import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 import { useState } from "react";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
 import Image from "next/image";
+import { CopyEmailButton } from "@/components/os/CopyEmailButton";
 
 export function ContactApp() {
   const [sent, setSent] = useState(false);
@@ -128,6 +129,8 @@ export function ContactApp() {
               <p className="text-[10px] text-white/50 px-1">Lu</p>
             </div>
           </div>
+
+          <CopyEmailButton className="ml-9 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#3B82F6]/15 border border-[#3B82F6]/30 text-[#93C5FD] text-[13px] font-medium hover:bg-[#3B82F6]/25 transition-colors" />
 
           {/* Honest feedback: a mailto link only opens the visitor's mail client, nothing is sent from here */}
           {sent && (
