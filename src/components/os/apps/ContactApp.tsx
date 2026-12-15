@@ -6,6 +6,7 @@ import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 import { useState } from "react";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
 import Image from "next/image";
+import { CopyEmailButton } from "@/components/os/CopyEmailButton";
 
 export function ContactApp() {
   const [sent, setSent] = useState(false);
@@ -76,7 +77,7 @@ export function ContactApp() {
           <div className="flex items-center gap-3">
             <Image src={personalInfo.photo} alt="" width={28} height={28} className="rounded-full w-7 h-7 object-cover" />
             <div>
-              <p className="text-[13px] font-semibold text-white/80">Nicolas Segond</p>
+              <h1 className="text-[13px] font-semibold text-white/80"><span className="sr-only">Contacter </span>Nicolas Segond</h1>
               <p className="text-[10px] text-[#22C55E]">En ligne</p>
             </div>
           </div>
@@ -117,7 +118,7 @@ export function ContactApp() {
               </div>
               <div className="bg-[#2a2a40] rounded-2xl rounded-tl-sm px-4 py-2.5">
                 <p className="text-[13px] text-white/75 leading-relaxed">
-                  Je suis développeur fullstack avec 3 ans d&apos;alternance chez Topo Marketing Group. J&apos;ai travaillé sur des Dynamic Reports, des architectures microservices, du CI/CD...
+                  Je suis développeur fullstack avec 3 ans d&apos;alternance chez Topo Marketing Group. J&apos;ai travaillé sur une refonte applicative, une plateforme de feedback management, des Dynamic Reports, du CI/CD...
                 </p>
               </div>
               <div className="bg-[#2a2a40] rounded-2xl rounded-tl-sm px-4 py-2.5">
@@ -128,6 +129,8 @@ export function ContactApp() {
               <p className="text-[10px] text-white/50 px-1">Lu</p>
             </div>
           </div>
+
+          <CopyEmailButton className="ml-9 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#3B82F6]/15 border border-[#3B82F6]/30 text-[#93C5FD] text-[13px] font-medium hover:bg-[#3B82F6]/25 transition-colors" />
 
           {/* Honest feedback: a mailto link only opens the visitor's mail client, nothing is sent from here */}
           {sent && (

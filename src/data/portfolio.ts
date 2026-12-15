@@ -1,3 +1,6 @@
+/** Where the site is online, for the links and texts that name it. */
+export const siteAddress = "portfolio-v2-blush-theta.vercel.app";
+
 export const personalInfo = {
   name: "Nicolas Segond",
   title: "Développeur Fullstack",
@@ -5,17 +8,27 @@ export const personalInfo = {
   headline: "Développeur Fullstack React / Symfony",
   availability: "Disponible immédiatement",
   contract: "CDI ou CDD",
+  /** Where the job is wanted, not where home is. */
   location: "Lille",
+  relocation: "Prêt à déménager",
+  /** Roles open to, besides the headline. */
+  openTo: "Ouvert aussi à la gestion de projet et au lead technique",
   remote: "Ouvert au remote",
   /** Years in a company (work-study at Topo), short internships not counted. */
   yearsExperience: 3,
-  mainStack: ["React", "Next.js", "TypeScript", "Symfony", "PHP", "Docker"],
+  mainStack: ["React", "Symfony", "API Platform", "PHP", "JavaScript", "CI/CD"],
   bio: "Je build des apps de A à Z — du design system au pipeline Kubernetes. 3 ans d'alternance en conditions réelles, un mastère en poche, et une obsession pour le code propre et les archis scalables.",
   email: "nicolassegond0@gmail.com",
   linkedin: "https://www.linkedin.com/in/nicolassegond/",
   github: "https://github.com/NicolasSegond",
   photo: "/photo1.webp",
 };
+
+export const spokenLanguages = [
+  { name: "Français", level: "Langue maternelle" },
+  { name: "Anglais", level: "Intermédiaire" },
+  { name: "Espagnol", level: "Notions scolaires" },
+];
 
 export const skills = {
   "Languages": ["TypeScript", "JavaScript", "PHP", "Python", "SQL", "HTML", "CSS"],
@@ -24,6 +37,7 @@ export const skills = {
   "Data": ["MySQL", "PostgreSQL", "MongoDB", "Kafka", "RabbitMQ"],
   "DevOps": ["Docker", "Kubernetes", "CI/CD", "WSL / Linux"],
   "Infra & Auth": ["Traefik", "Kong", "Keycloak", "Ory Hydra"],
+  "Qualité": ["PHPUnit", "PHPStan"],
   "Monitoring": ["Prometheus", "Grafana"],
   "Outils": ["Git (Hub & Lab)", "WordPress", "Figma"],
 };
@@ -70,7 +84,7 @@ export const timeline = [
     year: "2023 — 2026",
     title: "Développeur Fullstack — Topo Marketing Group",
     location: "Villeneuve-d'Ascq",
-    description: "Création de Dynamic Reports, maintenance et évolution d'applications en production, gestion de projets, recueil de besoins clients, CI/CD, monitoring.",
+    description: "Participation à la refonte (cadrage des epics, user stories, refinement, développement assisté par IA, relecture de merge requests), réalisation d'une plateforme de feedback management de A à Z, création de Dynamic Reports (dashboards interactifs), maintenance d'applications en production, recueil de besoins clients, CI/CD et monitoring.",
     type: "experience" as const,
   },
   {
@@ -83,7 +97,94 @@ export const timeline = [
   },
 ];
 
-export const projects = [
+export type Project = {
+  slug: string;
+  title: string;
+  subtitle: string;
+  category: "pro" | "etude" | "personnel";
+  /** Left out when there is no single year to give. */
+  year?: string;
+  frame: string;
+  team: string;
+  learnings: string[];
+  /** Request path left → right, then what cuts across it. */
+  architecture?: {
+    flow: { title: string; items: string[] }[];
+    cross?: { title: string; items: string[] };
+  };
+  description: string;
+  tech: string[];
+  /** Without a screenshot (confidential work), a drawn cover stands in: see ProjectCover. */
+  image?: string;
+  /** Demo video, in public/videos. */
+  video?: string;
+  repo: string;
+  demo: string;
+  details: { context: string; features: string[]; role: string };
+};
+
+export const projects: Project[] = [
+  {
+    slug: "refonte-topo",
+    title: "Refonte applicative",
+    subtitle: "Projet d'entreprise en cours",
+    category: "pro",
+    year: "En cours",
+    frame: "Topo Marketing Group",
+    team: "En équipe",
+    learnings: [
+      "Cadrer un besoin avec l'équipe, de l'epic à la user story, avant d'écrire la première ligne de code",
+      "Se servir de l'IA pour accélérer le développement et les reviews, en gardant une relecture humaine",
+    ],
+    description: "Refonte menée en équipe agile chez Topo Marketing Group. J'y interviens du cadrage fonctionnel (epic shaping, user stories, refinement) jusqu'au code : API Symfony / API Platform, tests, CI/CD et relecture des merge requests.",
+    tech: ["Symfony", "API Platform", "Docker", "CI/CD", "PHPUnit", "PHPStan", "Agile", "Développement assisté par IA"],
+    repo: "",
+    demo: "",
+    details: {
+      context: "Refonte en cours chez Topo Marketing Group. L'enjeu côté équipe : transformer les besoins en lots de travail clairs, puis livrer un code relu et homogène.",
+      features: [
+        "Participation et animation de séances d'epic shaping, création des user stories et refinement",
+        "Développement de l'API avec Symfony et API Platform, sous Docker",
+        "Qualité du code : tests PHPUnit et analyse statique PHPStan, CI/CD",
+        "Développement assisté par IA, avec automatisation des reviews",
+        "Relecture des merge requests de l'équipe",
+      ],
+      role: "Développeur — je participe au cadrage des epics, je rédige des user stories, je développe le backend et je relis le code de l'équipe.",
+    },
+  },
+  {
+    slug: "feedback-management",
+    title: "Plateforme de feedback management",
+    subtitle: "Application web d'entreprise",
+    category: "pro",
+    frame: "Topo Marketing Group",
+    team: "Réalisée de A à Z",
+    learnings: [
+      "Mener une application complète, de l'envoi du questionnaire jusqu'à la réponse aux avis",
+      "Intégrer l'API d'un prestataire externe dans un parcours métier",
+    ],
+    architecture: {
+      flow: [
+        { title: "Envoi", items: ["Questionnaire par e-mail", "API du prestataire"] },
+        { title: "Avis", items: ["Retours des répondants"] },
+        { title: "Plateforme", items: ["Statistiques", "Réponse aux avis", "PHP, HTML / CSS"] },
+      ],
+    },
+    description: "Plateforme qui centralise les avis : envoi des questionnaires par e-mail, statistiques sur les retours et réponse aux avis sans quitter l'outil. Réalisée de A à Z en HTML, CSS et PHP.",
+    tech: ["PHP", "HTML", "CSS", "API e-mail"],
+    repo: "",
+    demo: "",
+    details: {
+      context: "Une plateforme de feedback management sert à recueillir des avis, à les analyser et à y répondre. Celle-ci, développée chez Topo Marketing Group, réunit ces trois étapes au même endroit : le questionnaire part par e-mail, les retours alimentent des statistiques, et l'on répond aux avis directement depuis la plateforme.",
+      features: [
+        "Envoi de questionnaires par e-mail, via l'API d'un prestataire",
+        "Statistiques sur les avis recueillis",
+        "Réponse aux avis directement sur la plateforme",
+        "Réalisation complète de l'application en HTML, CSS et PHP",
+      ],
+      role: "Développeur — réalisation de la plateforme de A à Z, de l'interface à la connexion avec le prestataire e-mail.",
+    },
+  },
   {
     slug: "microservice-collection",
     title: "MicroService Collection",
@@ -97,7 +198,6 @@ export const projects = [
       "Mettre en place une authentification OAuth2 / OIDC complète avec Keycloak derrière une API Gateway",
       "Industrialiser un projet : CI/CD avec tests de qualité et de sécurité, déploiement Kubernetes, monitoring",
     ],
-    // Built from the description / features above: request path left → right, then cross-cutting infra
     architecture: {
       flow: [
         { title: "Client", items: ["Front React"] },
@@ -105,23 +205,25 @@ export const projects = [
         { title: "Services", items: ["Symfony / API Platform", "1 base PostgreSQL par service"] },
         { title: "Événements", items: ["Apache Kafka", "aucun appel direct entre services"] },
       ],
-      cross: { title: "Infra & qualité", items: ["Kubernetes (Kustomize)", "Prometheus · Grafana · AlertManager", "GitHub Actions · SonarCloud · OWASP ZAP · JMeter"] },
+      cross: { title: "Infra & qualité", items: ["Kubernetes (Kustomize)", "Prometheus · Grafana · AlertManager", "GitHub Actions · SonarCloud · OWASP ZAP · JMeter · Trivy"] },
     },
     description: "POC d'une plateforme marketplace moderne construite avec une architecture microservices event-driven. Communication asynchrone via Kafka, authentification OAuth2/OIDC avec Keycloak, déploiement Kubernetes.",
-    tech: ["Symfony", "React", "Kafka", "Keycloak", "Kubernetes", "Docker"],
+    tech: ["Symfony", "React", "Kafka", "Kubernetes", "Keycloak", "Docker", "CI/CD", "Prometheus", "Grafana", "Traefik"],
     image: "/projects/microservice-collection.webp",
+    video: "/videos/microservice-collection.mp4",
     repo: "https://github.com/NicolasSegond/MicroService_Collection",
     demo: "",
     details: {
       context: "Projet réalisé dans le cadre du Mastère MAALSI au CESI. Conception d'une marketplace avec des services découplés communiquant de manière asynchrone via Apache Kafka, chacun disposant de sa propre base PostgreSQL.",
       features: [
         "Architecture event-driven avec Apache Kafka (aucun appel direct entre services)",
-        "Authentification OAuth2/OIDC via Keycloak avec introspection JWT (Ory Oathkeeper)",
+        "Déploiement Kubernetes via Kustomize (Minikube) : un pod supprimé est recréé automatiquement",
+        "Monitoring Prometheus et Grafana : disponibilité, erreurs 5xx, latence P99 et trafic, avec alertes AlertManager",
+        "CI/CD GitHub Actions : tests, SonarCloud, GitLeaks, OWASP ZAP, JMeter, puis build des images Docker scannées par Trivy",
+        "Authentification OAuth2/OIDC via Keycloak avec introspection des jetons (Ory Oathkeeper)",
         "API Gateway Traefik avec routage et validation des tokens",
-        "API REST sécurisée avec API Platform (rôles, ownership)",
-        "Monitoring complet : Prometheus, Grafana, AlertManager",
-        "CI/CD GitHub Actions : tests, SonarCloud, OWASP ZAP, JMeter",
-        "Déploiement Kubernetes via Kustomize (Minikube)",
+        "Modération : une annonce créée reste en brouillon jusqu'à sa validation par l'API",
+        "API REST avec API Platform (rôles, limitation de débit)",
         "Synchronisation temps réel des utilisateurs Keycloak → Kafka → services",
       ],
       role: "Développeur fullstack & DevOps — conception de l'architecture microservices, développement du backend Symfony/API Platform, frontend React, mise en place de l'infra Kubernetes, CI/CD et monitoring.",
@@ -193,7 +295,7 @@ export const projects = [
     tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion"],
     image: "/projects/portfolio-v2.webp",
     repo: "https://github.com/NicolasSegond/portfolio-v2",
-    demo: "https://nicolassegond.fr",
+    demo: `https://${siteAddress}`,
     details: {
       context: "Projet personnel de refonte complète de mon portfolio. L'idée : reproduire un environnement macOS dans le navigateur pour présenter mon parcours, mes projets et mes compétences de manière originale.",
       features: [
@@ -314,8 +416,9 @@ export const projects = [
 ];
 
 /** Projects highlighted on the profile summary, in display order. */
-export const featuredProjects = ["microservice-collection", "ressources-relationnelles", "portfolio-v2"];
+export const featuredProjects = ["refonte-topo", "feedback-management", "microservice-collection"];
 
+/** Short online courses, shown after the degrees (which come from the timeline). */
 export const certifications = [
   {
     name: "HTML5",
@@ -341,6 +444,7 @@ export const certifications = [
 
 export const projectCategories = [
   { value: "all", label: "Tous" },
+  { value: "pro", label: "Projets pro" },
   { value: "etude", label: "Projets d'étude" },
   { value: "personnel", label: "Projets perso" },
 ];

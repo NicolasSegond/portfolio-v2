@@ -127,7 +127,7 @@ export function MobileHome({ appViews, routes, initialApp, onLaunchProjects }: {
       </div>
 
       {/* ── Opened app, full screen ── */}
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {current && (
           <AppSheet key={current} title={appMeta[current]?.shortLabel ?? ""} onHome={goHome}>
             {appViews[current]}
@@ -167,7 +167,8 @@ function AppSheet({ title, onHome, children }: { title: string; onHome: () => vo
             <button onClick={onHome} className="flex items-center text-[#0A84FF] text-[17px] pr-2 py-2 active:opacity-50">
               <ChevronLeft size={26} strokeWidth={2.5} aria-hidden="true" />Accueil
             </button>
-            <h1 className="absolute left-1/2 -translate-x-1/2 text-[17px] font-semibold text-white pointer-events-none">{title}</h1>
+            {/* Not a heading: each app has its own h1 */}
+            <p className="absolute left-1/2 -translate-x-1/2 text-[17px] font-semibold text-white pointer-events-none">{title}</p>
           </div>
         </div>
         <div className="flex-1 min-h-0 overflow-hidden">{children}</div>

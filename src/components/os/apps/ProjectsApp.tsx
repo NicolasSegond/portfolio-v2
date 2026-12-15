@@ -1,32 +1,26 @@
 "use client";
 
-import { useState, useMemo, useRef } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { Lock, Plus, ChevronLeft, ChevronRight, RotateCw, ExternalLink, ArrowRight } from "lucide-react";
-import Image from "next/image";
-import { projects, projectCategories } from "@/data/portfolio";
+import { projects, projectCategories, siteAddress } from "@/data/portfolio";
 import { motion, AnimatePresence } from "framer-motion";
 import { ProjectDetail } from "./ProjectDetail";
-import { useReportRoute } from "@/components/os/OpenAppContext";
+import { AppLink } from "@/components/os/AppLink";
+import { ProjectCover } from "@/components/os/ProjectCover";
 
 const tagColors = ["bg-accent/15 text-accent", "bg-[#E11D48]/15 text-[#E11D48]", "bg-[#0284C7]/15 text-[#0284C7]", "bg-[#EA580C]/15 text-[#EA580C]", "bg-[#059669]/15 text-[#059669]"];
 
-type Project = (typeof projects)[0];
+const ITEMS_PER_PAGE = 9;
 
-const ITEMS_PER_PAGE = 6;
-
-/** `initialSlug`: open straight on that project's detail page (e.g. from the profile summary). */
-export function ProjectsApp({ initialSlug }: { initialSlug?: string | null }) {
+/** `slug`: the project shown, or the list without one. Held by Desktop, which keeps it in step with the URL. */
+export function ProjectsApp({ slug }: { slug?: string }) {
   const [filter, setFilter] = useState("all");
-  const [selected, setSelected] = useState<Project | null>(() => projects.find((p) => p.slug === initialSlug) ?? null);
+  const selected = projects.find((p) => p.slug === slug);
   const [page, setPage] = useState(0);
   const [slideDir, setSlideDir] = useState(1);
   const scrollRef = useRef<HTMLDivElement>(null);
-  useReportRoute("projets", { slug: selected?.slug });
-  // Previous / next project from a detail page: start the new one at its top
-  const showProject = (p: Project) => {
-    setSelected(p);
-    scrollRef.current?.scrollTo({ top: 0 });
-  };
+  // Each project starts at its top
+  useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [slug]);
 
   const filtered = useMemo(() => filter === "all" ? projects : projects.filter((p) => p.category === filter), [filter]);
   const rest = filtered.slice(1); // first one is featured
@@ -56,33 +50,38 @@ export function ProjectsApp({ initialSlug }: { initialSlug?: string | null }) {
       </div>
       {/* URL bar */}
       <div className="flex items-center gap-2 px-3 py-[5px] bg-[#232336] border-b border-white/[0.06] shrink-0 relative z-10">
-        <button onClick={() => selected && setSelected(null)} disabled={!selected} aria-label="Retour à la liste des projets" className={`p-1 rounded-md ${selected ? "text-white/50 hover:bg-white/[0.06]" : "text-white/15"} transition-all`}>
-          <ChevronLeft size={16} strokeWidth={2.5} />
-        </button>
+        {selected ? (
+          <AppLink route={{ app: "projets" }} aria-label="Retour à la liste des projets" className="p-1 rounded-md text-white/50 hover:bg-white/[0.06] transition-all">
+            <ChevronLeft size={16} strokeWidth={2.5} />
+          </AppLink>
+        ) : (
+          <span aria-hidden="true" className="p-1 rounded-md text-white/15"><ChevronLeft size={16} strokeWidth={2.5} /></span>
+        )}
         <span aria-hidden="true" className="max-md:hidden p-1 rounded-md text-white/15"><ChevronRight size={16} strokeWidth={2.5} /></span>
         <div className="flex-1 max-w-2xl mx-auto flex items-center justify-center gap-2 bg-[#181828] rounded-lg px-4 py-[6px] border border-white/[0.06]">
           <Lock size={11} className="text-[#4ADE80]/60" />
-          <span className="text-[12px] text-white/55 truncate font-medium">nicolassegond.fr{selected ? `/projets/${selected.slug}` : "/projets"}</span>
+          <span className="text-[12px] text-white/55 truncate font-medium">{siteAddress}{selected ? `/projets/${selected.slug}` : "/projets"}</span>
         </div>
         <span aria-hidden="true" className="max-md:hidden p-1 rounded-md text-white/25"><RotateCw size={14} /></span>
       </div>
 
       {/* Content */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto win-scroll">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           {selected ? (
             /* ── DETAIL ── */
             <motion.div key={`detail-${selected.slug}`} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.25 }} className="bg-[#12121f]">
-              <ProjectDetail project={selected} onNavigate={showProject} />
+              <ProjectDetail project={selected} />
             </motion.div>
           ) : (
             /* ── HOMEPAGE ── */
             <motion.div key="home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <h1 className="sr-only">Projets de Nicolas Segond</h1>
               {/* Hero — featured project */}
               {filtered.length > 0 && (
-                <button onClick={() => setSelected(filtered[0])} className="group w-full text-left relative block">
+                <AppLink route={{ app: "projets", slug: filtered[0].slug }} className="group w-full text-left relative block">
                   <div className="relative aspect-video sm:aspect-[21/9] max-h-[240px] w-full overflow-hidden">
-                    <Image src={filtered[0].image} alt={filtered[0].title} fill className="object-cover group-hover:scale-[1.03] transition-transform duration-1000" sizes="(max-width: 1280px) 100vw, 1280px" />
+                    <ProjectCover project={filtered[0]} alt="" className="group-hover:scale-[1.03] transition-transform duration-1000" sizes="(max-width: 1280px) 100vw, 1280px" />
                     <div className="absolute inset-0 bg-gradient-to-r from-[#12121f]/95 via-[#12121f]/70 to-transparent" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#12121f] via-transparent to-transparent" />
                     <div className="absolute bottom-0 left-0 p-5 sm:p-8 max-w-md">
@@ -99,12 +98,12 @@ export function ProjectsApp({ initialSlug }: { initialSlug?: string | null }) {
                       </div>
                     </div>
                   </div>
-                </button>
+                </AppLink>
               )}
 
               {/* Section header + filters */}
               <div className="flex items-center justify-between px-4 sm:px-6 pt-5 pb-4">
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {projectCategories.map((c) => (
                     <button key={c.value} onClick={() => handleFilter(c.value)}
                       className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-all ${filter === c.value ? "bg-accent text-white" : "bg-white/[0.04] text-white/55 hover:text-white/60 hover:bg-white/[0.07]"}`}
@@ -130,13 +129,13 @@ export function ProjectsApp({ initialSlug }: { initialSlug?: string | null }) {
                       className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"
                     >
                       {pageItems.map((p) => (
-                        <button
+                        <AppLink
                           key={p.slug}
-                          onClick={() => setSelected(p)}
+                          route={{ app: "projets", slug: p.slug }}
                           className="group text-left rounded-2xl overflow-hidden border border-white/[0.06] hover:border-accent/30 transition-all duration-300 bg-[#181828]"
                         >
                           <div className="relative aspect-video overflow-hidden">
-                            <Image src={p.image} alt={p.title} fill className="object-cover group-hover:scale-[1.05] transition-transform duration-700" sizes="400px" />
+                            <ProjectCover project={p} alt="" className="group-hover:scale-[1.05] transition-transform duration-700" sizes="400px" />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#181828] via-transparent to-transparent opacity-80" />
                             {/* Badge */}
                             <div className="absolute top-2 left-2">
@@ -162,7 +161,7 @@ export function ProjectsApp({ initialSlug }: { initialSlug?: string | null }) {
                               {p.tech.length > 3 && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/[0.04] text-white/55">+{p.tech.length - 3}</span>}
                             </div>
                           </div>
-                        </button>
+                        </AppLink>
                       ))}
                     </motion.div>
                   </AnimatePresence>

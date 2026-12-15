@@ -3,6 +3,8 @@
 import { personalInfo } from "@/data/portfolio";
 import { LinkedInIcon } from "@/components/icons";
 import type { AppId } from "./Dock";
+import { isPlainClick } from "./AppLink";
+import { pathFor } from "@/lib/routes";
 
 /* macOS-style folder: tab + body, light blue */
 function FolderIcon() {
@@ -46,7 +48,7 @@ type Item =
 const items: Item[] = [
   { kind: "app", id: "projets", label: "Projets", icon: <FolderIcon /> },
   { kind: "app", id: "parcours", label: "Parcours", icon: <FolderIcon /> },
-  { kind: "app", id: "certifs", label: "Certifications", icon: <FolderIcon /> },
+  { kind: "app", id: "certifs", label: "Diplômes", icon: <FolderIcon /> },
   { kind: "link", href: "/CV.pdf", label: "CV_Nicolas_Segond.pdf", icon: <DocIcon badge="PDF" color="#E5484D" />, external: true },
   { kind: "app", id: "contact", label: "Me contacter.vcf", icon: <DocIcon badge="VCF" color="#30A46C" /> },
   { kind: "link", href: personalInfo.linkedin, label: "LinkedIn", icon: <LinkIcon />, external: true },
@@ -62,10 +64,11 @@ export function DesktopIcons({ onOpen }: { onOpen: (id: AppId) => void }) {
   const cls = "group w-[96px] flex flex-col items-center gap-1 p-1 rounded-md focus-visible:outline-2 focus-visible:outline-[#60A5FA]";
   const label = (text: string) => (
     <span
-      className="text-[12px] leading-tight font-medium text-white text-center break-words px-1 py-px rounded group-hover:bg-[#2563EB] line-clamp-2"
+      className="max-w-full text-[12px] leading-tight font-medium text-white text-center break-words px-1 py-px rounded group-hover:bg-[#2563EB] line-clamp-2"
       style={{ textShadow: "0 1px 3px rgba(0,0,0,0.8)" }}
     >
-      {text}
+      {/* zero-width spaces: lets a long file name wrap after an underscore */}
+      {text.replaceAll("_", "_\u200b")}
     </span>
   );
 
@@ -76,10 +79,15 @@ export function DesktopIcons({ onOpen }: { onOpen: (id: AppId) => void }) {
     >
       {items.map((it) =>
         it.kind === "app" ? (
-          <button key={it.label} onClick={() => onOpen(it.id)} className={cls}>
+          <a
+            key={it.label}
+            href={pathFor({ app: it.id }) ?? "#"}
+            onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); onOpen(it.id); } }}
+            className={cls}
+          >
             <span className="w-[52px] h-[48px] dock-icon">{it.icon}</span>
             {label(it.label)}
-          </button>
+          </a>
         ) : (
           <a key={it.label} href={it.href} target={it.external ? "_blank" : undefined} rel="noopener noreferrer" className={cls}>
             <span className="w-[52px] h-[48px] dock-icon">{it.icon}</span>

@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Desktop } from "@/components/os/Desktop";
 import { allPaths, routeInfo } from "@/lib/routes";
-import { projects } from "@/data/portfolio";
+import { personalInfo, projects, spokenLanguages } from "@/data/portfolio";
+import { siteUrl } from "@/lib/site";
 
 /**
  * One page for the whole site: every URL renders the desktop, with the window the URL names
@@ -15,6 +16,21 @@ export const dynamicParams = false;
 export function generateStaticParams() {
   return allPaths.map((p) => ({ path: p === "/" ? [] : p.slice(1).split("/") }));
 }
+
+/** Structured data for search engines: who this site is about. */
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: personalInfo.name,
+  jobTitle: personalInfo.title,
+  url: siteUrl,
+  image: `${siteUrl}${personalInfo.photo}`,
+  email: `mailto:${personalInfo.email}`,
+  sameAs: [personalInfo.linkedin, personalInfo.github],
+  alumniOf: { "@type": "CollegeOrUniversity", name: "CESI" },
+  knowsAbout: personalInfo.mainStack,
+  knowsLanguage: spokenLanguages.map((l) => l.name),
+};
 
 function toPath(segments: string[] | undefined) {
   return "/" + (segments ?? []).join("/");
@@ -45,5 +61,13 @@ export async function generateMetadata({ params }: PageProps<"/[[...path]]">): P
 export default async function Page({ params }: PageProps<"/[[...path]]">) {
   const info = routeInfo(toPath((await params).path));
   if (!info) notFound();
-  return <Desktop initialRoute={info.route} />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
+      />
+      <Desktop initialRoute={info.route} />
+    </>
+  );
 }

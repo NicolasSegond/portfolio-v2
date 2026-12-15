@@ -19,7 +19,7 @@ import { ReadmeApp } from "./apps/ReadmeApp";
 import { DesktopIcons } from "./DesktopIcons";
 import { useIsMobile, useLiteMode } from "./usePerf";
 import { MobileHome } from "./MobileHome";
-import { OpenAppContext, ProjectRequestContext, ReportRouteContext } from "./OpenAppContext";
+import { OpenAppContext, SetRouteContext } from "./OpenAppContext";
 import { useAddressBar } from "./useAddressBar";
 import { pathFor, type AppRoute } from "@/lib/routes";
 
@@ -37,7 +37,7 @@ const appConfig: Record<AppId, {
   projets: { title: "Projets", icon: <FolderGit2 size={11} />, component: null, defaultSize: { w: 1100, h: 680 } },
   parcours: { title: "Parcours", icon: <Briefcase size={11} />, component: <ParcoursApp />, defaultSize: { w: 1080, h: 620 } },
   terminal: { title: "Terminal — nicolas@portfolio", icon: <Terminal size={11} />, component: <TerminalApp />, defaultSize: { w: 1000, h: 580 } },
-  certifs: { title: "Certifications", icon: <Award size={11} />, component: <CertifsApp />, defaultSize: { w: 1050, h: 580 } },
+  certifs: { title: "Diplômes et certifications", icon: <Award size={11} />, component: <CertifsApp />, defaultSize: { w: 1050, h: 580 } },
   contact: { title: "Contact", icon: <Mail size={11} />, component: <ContactApp />, defaultSize: { w: 1000, h: 580 } },
   readme: { title: "Lisez-moi.txt", icon: <FileText size={11} />, component: <ReadmeApp />, defaultSize: { w: 480, h: 430 } },
 };
@@ -51,16 +51,11 @@ export function Desktop({ initialRoute }: { initialRoute: AppRoute }) {
   const topZ = useRef(2);
   const [aboutOpen, setAboutOpen] = useState(false);
   const isMobile = useIsMobile();
-  // Which project the Projects app should start on. A new nonce remounts it (see `views`);
-  // launchers (dock, desktop icons, home screen) reset it so they always land on the list.
-  const [projectFocus, setProjectFocus] = useState<{ slug: string | null; nonce: number }>({ slug: initialRoute.slug ?? null, nonce: 0 });
-  const requestProject = useCallback((slug: string | null) => setProjectFocus((f) => ({ slug, nonce: f.nonce + 1 })), []);
-  const clearProjectFocus = useCallback(() => setProjectFocus((f) => (f.slug ? { ...f, slug: null } : f)), []);
   const lite = useLiteMode();
-  // Where each app is (tab, project), as reported by the apps: drives the address bar.
+  // Where each app is (tab, project): what the apps show, and what the address bar says.
   // Kept after a window closes, so the profile reopens on the tab it was left on.
   const [routes, setRoutes] = useState<Partial<Record<AppId, AppRoute>>>({ [initialRoute.app]: initialRoute });
-  const reportRoute = useCallback((r: AppRoute) => {
+  const setRoute = useCallback((r: AppRoute) => {
     setRoutes((prev) => {
       const cur = prev[r.app];
       return cur && cur.tab === r.tab && cur.slug === r.slug ? prev : { ...prev, [r.app]: r };
@@ -76,10 +71,16 @@ export function Desktop({ initialRoute }: { initialRoute: AppRoute }) {
     });
   }, []);
 
-  const launchApp = useCallback((id: AppId) => {
-    if (id === "projets") clearProjectFocus();
+  const navigate = useCallback((route: AppRoute) => {
+    setRoute(route);
+    openApp(route.app);
+  }, [setRoute, openApp]);
+
+  /** From an icon: a closed Projects app starts on its list; an open window comes back as it was left. */
+  const launchApp = (id: AppId) => {
+    if (id === "projets" && !windows.some((w) => w.id === id)) setRoute({ app: id });
     openApp(id);
-  }, [openApp, clearProjectFocus]);
+  };
 
   const focusApp = useCallback((id: AppId) => {
     setWindows((prev) => {
@@ -106,24 +107,23 @@ export function Desktop({ initialRoute }: { initialRoute: AppRoute }) {
   const visibleApps = windows.filter((w) => !w.minimized);
   const views: Record<AppId, React.ReactNode> = {
     ...Object.fromEntries(Object.entries(appConfig).map(([id, cfg]) => [id, cfg.component])) as Record<AppId, React.ReactNode>,
-    profil: <ProfileApp initialTab={routes.profil?.tab} />,
-    projets: <ProjectsApp key={projectFocus.nonce} initialSlug={projectFocus.slug} />,
+    profil: <ProfileApp tab={routes.profil?.tab} />,
+    projets: <ProjectsApp slug={routes.projets?.slug} />,
   };
   const anyMaximized = visibleApps.some((w) => w.maximized);
   const activeApp = visibleApps.length > 0 ? visibleApps.reduce((a, b) => a.zIndex > b.zIndex ? a : b).id : undefined;
   // The URL names the window in front; an empty desktop is the home page. MobileHome syncs its own.
-  useAddressBar(isMobile ? null : activeApp ? pathFor(routes[activeApp] ?? { app: activeApp }) : "/");
+  useAddressBar(isMobile ? null : activeApp ? pathFor(routes[activeApp] ?? { app: activeApp }) : "/", isMobile ? undefined : navigate);
 
   return (
     <MotionConfig reducedMotion={lite ? "always" : "user"}>
-    <ReportRouteContext.Provider value={reportRoute}>
-    <ProjectRequestContext.Provider value={requestProject}>
+    <SetRouteContext.Provider value={setRoute}>
     <OpenAppContext.Provider value={openApp}>
     <div className="h-dvh w-screen overflow-hidden relative">
       <Image src="/wallpaper.webp" alt="" fill preload sizes="100vw" className="object-cover pointer-events-none select-none" />
 
       {isMobile ? (
-        <MobileHome appViews={views} routes={routes} initialApp={initialRoute.app} onLaunchProjects={clearProjectFocus} />
+        <MobileHome appViews={views} routes={routes} initialApp={initialRoute.app} onLaunchProjects={() => setRoute({ app: "projets" })} />
       ) : (
         // Server render always takes this branch (viewport unknown): hide it on small screens
         // until hydration swaps in the mobile home, so phones never flash the desktop UI.
@@ -133,7 +133,8 @@ export function Desktop({ initialRoute }: { initialRoute: AppRoute }) {
           <EasterEggs aboutOpen={aboutOpen} onAboutClose={() => setAboutOpen(false)} />
           <Notification />
 
-          <AnimatePresence>
+          {/* initial={false}: the window the URL asked for is there at once, even before JavaScript runs */}
+          <AnimatePresence initial={false}>
             {visibleApps.map((w) => {
               const cfg = appConfig[w.id];
               return (
@@ -170,8 +171,7 @@ export function Desktop({ initialRoute }: { initialRoute: AppRoute }) {
       )}
     </div>
     </OpenAppContext.Provider>
-    </ProjectRequestContext.Provider>
-    </ReportRouteContext.Provider>
+    </SetRouteContext.Provider>
     </MotionConfig>
   );
 }

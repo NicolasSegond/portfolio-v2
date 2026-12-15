@@ -1,4 +1,4 @@
-import { personalInfo, projects } from "./portfolio";
+import { personalInfo, type Project } from "./portfolio";
 
 /**
  * Title and description of each page, for the browser tab, search engines and share previews.
@@ -12,11 +12,11 @@ const name = personalInfo.name;
 export const pageTexts = {
   accueil: {
     title: `${name} — ${personalInfo.title}`,
-    description: `Portfolio interactif de ${name}, développeur fullstack (React, Next.js, Symfony, microservices). Projets, parcours, certifications et contact.`,
+    description: `Portfolio interactif de ${name}, développeur fullstack (React, Symfony, API Platform). Projets, parcours, diplômes et contact.`,
   },
   competences: {
     title: `Compétences — ${name}`,
-    description: `Les compétences techniques de ${name} : ${personalInfo.mainStack.join(", ")}, microservices, DevOps et monitoring.`,
+    description: `Les compétences techniques de ${name} : ${personalInfo.mainStack.join(", ")}, microservices, DevOps, monitoring et langues.`,
   },
   statistiques: {
     title: `Statistiques GitHub — ${name}`,
@@ -31,8 +31,8 @@ export const pageTexts = {
     description: `Formations et expériences de ${name}, du BTS SIO au Mastère MAALSI en alternance.`,
   },
   certifications: {
-    title: `Certifications — ${name}`,
-    description: `Les certifications obtenues par ${name}.`,
+    title: `Diplômes et certifications — ${name}`,
+    description: `Les diplômes de ${name}, du BTS SIO au Mastère MAALSI (Bac+5), et ses formations complémentaires.`,
   },
   contact: {
     title: `Contact — ${name}`,
@@ -47,6 +47,6 @@ export const pageTexts = {
 export type PageId = keyof typeof pageTexts;
 
 /** A project's page: its own title and description. */
-export function projectPageText(project: (typeof projects)[number]): PageText {
+export function projectPageText(project: Project): PageText {
   return { title: `${project.title} — ${project.subtitle} · ${name}`, description: project.description };
 }

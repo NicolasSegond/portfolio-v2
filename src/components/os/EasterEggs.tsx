@@ -102,7 +102,7 @@ function AboutThisMac({ onClose }: { onClose: () => void }) {
           </div>
           <div className="flex justify-between">
             <span className="text-white/55">Mémoire</span>
-            <span className="text-white/60">30+ technologies</span>
+            <span className="text-white/60">React · Symfony · PHP</span>
           </div>
           <div className="flex justify-between">
             <span className="text-white/55">Stockage</span>

@@ -36,6 +36,7 @@ export function ParcoursApp() {
 
       {/* Terminal git log */}
       <div className="flex-1 bg-[#0c0c14] font-mono text-sm overflow-y-auto win-scroll">
+        <h1 className="sr-only">Parcours de Nicolas Segond</h1>
         <div className="sticky top-0 bg-[#0c0c14] border-b border-white/[0.04] px-4 py-2 text-white/55 text-xs z-10">
           <span className="text-[#22C55E]">$</span> git log --oneline --graph --all
         </div>
@@ -49,7 +50,7 @@ export function ParcoursApp() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-white/90 font-bold group-hover:text-[#22C55E] transition-colors">{item.title}</span>
+                  <h2 className="text-white/90 font-bold group-hover:text-[#22C55E] transition-colors">{item.title}</h2>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${item.type === "formation" ? "bg-[#3B82F6]/20 text-[#3B82F6]" : "bg-[#F97316]/20 text-[#F97316]"}`}>
                     {item.type}
                   </span>

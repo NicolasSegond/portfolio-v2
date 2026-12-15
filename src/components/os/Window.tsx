@@ -43,21 +43,26 @@ export function Window({
 }: Props) {
   const [size, setSize] = useState(defaultSize);
   const [pos, setPos] = useState({ x: 0, y: MENUBAR_H });
+  // False until the effect below has measured the viewport: CSS places the window meanwhile
+  const [placed, setPlaced] = useState(false);
 
   // Fit the default size to the viewport (between the menu bar and the dock, clear of the
   // desktop icons), then center. The viewport size is only known on the client, so this
-  // can't be the initial state without a server/client hydration mismatch (the profile window
-  // is server-rendered). Layout effect = applied before paint, so no visible jump.
+  // can't be the initial state without a server/client hydration mismatch (the first window
+  // is server-rendered). `cssPlacement` below is the same computation in CSS, for the server
+  // render: keep both in step so the window doesn't move when JavaScript takes over.
   useLayoutEffect(() => {
     const vw = window.innerWidth, vh = window.innerHeight;
     const availH = vh - MENUBAR_H - DOCK_H - 2 * GAP;
     const w = Math.max(520, Math.min(defaultSize.w, vw - 2 * SIDE_GUTTER));
     const h = Math.max(380, Math.min(defaultSize.h, availH));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- measured from the viewport, before paint
     setSize({ w, h });
     setPos({
       x: Math.max(0, (vw - w) / 2),
       y: MENUBAR_H + GAP + Math.max(0, (availH - h) / 2),
     });
+    setPlaced(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once, on mount only
   }, []);
   const dragStart = useRef({ mx: 0, my: 0, px: 0, py: 0 });
@@ -166,9 +171,19 @@ export function Window({
     onMaximizeChange(next);
   };
 
+  const cssAvailH = `100dvh - ${MENUBAR_H + DOCK_H + 2 * GAP}px`;
+  const cssW = `max(520px, min(${defaultSize.w}px, 100vw - ${2 * SIDE_GUTTER}px))`;
+  const cssH = `max(380px, min(${defaultSize.h}px, ${cssAvailH}))`;
+  const cssPlacement = {
+    left: `max(0px, (100vw - ${cssW}) / 2)`,
+    top: `calc(${MENUBAR_H + GAP}px + max(0px, (${cssAvailH} - ${cssH}) / 2))`,
+    width: cssW,
+    height: cssH,
+  };
+
   const style: React.CSSProperties = maximized
     ? { zIndex, position: "absolute", left: 0, top: MENUBAR_H, width: "100vw", height: `calc(100dvh - ${MENUBAR_H}px)`, borderRadius: 0, transition: "left .3s ease, top .3s ease, width .3s ease, height .3s ease, border-radius .2s ease" }
-    : { zIndex, position: "absolute", left: pos.x, top: pos.y, width: size.w, height: size.h, borderRadius: 12, transition: "border-radius .2s ease" };
+    : { zIndex, position: "absolute", ...(placed ? { left: pos.x, top: pos.y, width: size.w, height: size.h } : cssPlacement), borderRadius: 12, transition: "border-radius .2s ease" };
 
   return (
     <motion.div

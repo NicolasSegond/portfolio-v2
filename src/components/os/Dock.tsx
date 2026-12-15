@@ -1,6 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { isPlainClick } from "./AppLink";
+import { pathFor } from "@/lib/routes";
 
 export type AppId = "profil" | "projets" | "parcours" | "terminal" | "certifs" | "contact" | "readme";
 
@@ -182,7 +184,7 @@ export const apps: { id: LauncherId; icon: React.ReactNode; label: string; short
   { id: "contact", icon: <MessagesIcon />, label: "Contact", shortLabel: "Contact" },
   { id: "parcours", icon: <NotesIcon />, label: "Parcours", shortLabel: "Parcours" },
   { id: "terminal", icon: <TerminalIcon />, label: "Terminal", shortLabel: "Terminal" },
-  { id: "certifs", icon: <PhotosIcon />, label: "Certifications", shortLabel: "Certifs" },
+  { id: "certifs", icon: <PhotosIcon />, label: "Diplômes et certifications", shortLabel: "Diplômes" },
   { id: "cv", icon: <PreviewIcon />, label: "Mon CV (PDF)", shortLabel: "CV" },
 ];
 
@@ -205,12 +207,17 @@ export function Dock({ openApps, onOpen }: { openApps: AppId[]; onOpen: (id: App
         }}
       >
         {apps.map((app) => (
-          <motion.button
+          <motion.a
             key={app.id}
             aria-label={app.label}
-            onClick={() => {
-              if (app.id === "cv") { window.open("/CV.pdf", "_blank"); return; }
-              onOpen(app.id as AppId);
+            href={app.id === "cv" ? "/CV.pdf" : pathFor({ app: app.id }) ?? undefined}
+            target={app.id === "cv" ? "_blank" : undefined}
+            rel={app.id === "cv" ? "noopener noreferrer" : undefined}
+            draggable={false}
+            onClick={(e) => {
+              if (app.id === "cv" || !isPlainClick(e)) return; // the browser opens the link itself
+              e.preventDefault();
+              onOpen(app.id);
             }}
             whileHover={{ scale: 1.3, y: -16 }}
             whileTap={{ scale: 1.05 }}
@@ -238,7 +245,7 @@ export function Dock({ openApps, onOpen }: { openApps: AppId[]; onOpen: (id: App
             {openApps.includes(app.id as AppId) && (
               <div className="w-[4px] h-[4px] rounded-full bg-black/30 mt-[2px]" />
             )}
-          </motion.button>
+          </motion.a>
         ))}
       </div>
     </motion.div>
