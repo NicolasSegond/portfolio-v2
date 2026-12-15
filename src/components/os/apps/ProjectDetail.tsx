@@ -5,7 +5,7 @@ import Image from "next/image";
 import {
   Activity, ArrowLeft, ArrowRight, Boxes, CalendarDays, CheckCircle2, Code2, Container, GitBranch, Globe, Mail,
   Briefcase, GraduationCap, LayoutDashboard, Layers, Maximize2, Server, ShieldCheck, Smartphone, Sparkles, SquareTerminal,
-  Lightbulb, Target, UserRound, Users, Workflow, X,
+  Lightbulb, PlayCircle, Target, UserRound, Users, Workflow, X,
 } from "lucide-react";
 import { projects, type Project } from "@/data/portfolio";
 import { AppLink } from "@/components/os/AppLink";
@@ -108,6 +108,16 @@ export function ProjectDetail({ project }: { project: Project }) {
             </div>
           ))}
         </dl>
+
+        {project.video && (
+          <section>
+            {sectionTitle(<PlayCircle size={18} />, "Démo en vidéo")}
+            {/* Nothing is downloaded before the visitor presses play. No audio track, so no captions. */}
+            <video controls muted playsInline preload="none" poster={project.image} className="w-full aspect-video rounded-xl border border-white/[0.08] bg-black" aria-label={`Démonstration de ${project.title}, sans son`}>
+              <source src={project.video} type="video/mp4" />
+            </video>
+          </section>
+        )}
 
         {/* The stake */}
         <section>

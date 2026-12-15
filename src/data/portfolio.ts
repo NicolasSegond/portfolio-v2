@@ -209,6 +209,7 @@ export const projects: Project[] = [
     description: "POC d'une plateforme marketplace moderne construite avec une architecture microservices event-driven. Communication asynchrone via Kafka, authentification OAuth2/OIDC avec Keycloak, déploiement Kubernetes.",
     tech: ["Symfony", "React", "Kafka", "Keycloak", "Kubernetes", "Docker"],
     image: "/projects/microservice-collection.webp",
+    video: "/videos/microservice-collection.mp4",
     repo: "https://github.com/NicolasSegond/MicroService_Collection",
     demo: "",
     details: {
