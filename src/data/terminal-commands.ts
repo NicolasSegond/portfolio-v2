@@ -50,7 +50,7 @@ export const commandResponses: Record<string, { lines: Line[] }> = {
     { text: "   ├── Monitoring : Prometheus + Grafana", color: "text-[#FACC15]/70" },
     { text: "   ├── Auth : Keycloak, Ory Hydra", color: "text-[#FACC15]/70" },
     { text: "   ├── Gestion de projets, recueil de besoins clients", color: "text-[#FACC15]/70" },
-    { text: "   └── Stack : React, Symfony, API Platform, PHP, Docker, CI/CD", color: "text-[#FACC15]/70" },
+    { text: "   └── Stack : React, Symfony, API Platform, PHP, Docker, CI/CD, PHPUnit", color: "text-[#FACC15]/70" },
     { text: "", color: "" },
     { text: "🏢 Stagiaire Développeur Web — Diggit-All", color: "text-white/80" },
     { text: "   📍 Lens · 2023 (7 semaines)", color: "text-white/55" },
