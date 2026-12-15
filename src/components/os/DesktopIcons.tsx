@@ -62,10 +62,11 @@ export function DesktopIcons({ onOpen }: { onOpen: (id: AppId) => void }) {
   const cls = "group w-[96px] flex flex-col items-center gap-1 p-1 rounded-md focus-visible:outline-2 focus-visible:outline-[#60A5FA]";
   const label = (text: string) => (
     <span
-      className="text-[12px] leading-tight font-medium text-white text-center break-words px-1 py-px rounded group-hover:bg-[#2563EB] line-clamp-2"
+      className="max-w-full text-[12px] leading-tight font-medium text-white text-center break-words px-1 py-px rounded group-hover:bg-[#2563EB] line-clamp-2"
       style={{ textShadow: "0 1px 3px rgba(0,0,0,0.8)" }}
     >
-      {text}
+      {/* zero-width spaces: lets a long file name wrap after an underscore */}
+      {text.replaceAll("_", "_\u200b")}
     </span>
   );
 
