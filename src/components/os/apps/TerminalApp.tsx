@@ -47,7 +47,7 @@ const initLines = [
 export function TerminalApp() {
   const [visible, setVisible] = useState(0);
   const [typing, setTyping] = useState("");
-  const [done, setDone] = useState(false);
+  const done = visible >= initLines.length;
   const [history, setHistory] = useState<Line[]>([]);
   const [cleared, setCleared] = useState(false);
   const [input, setInput] = useState("");
@@ -57,17 +57,17 @@ export function TerminalApp() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (visible >= initLines.length) { setDone(true); return; }
+    if (visible >= initLines.length) return;
     const line = initLines[visible];
     if (!line.text) { const t = setTimeout(() => setVisible((v) => v + 1), 150); return () => clearTimeout(t); }
     const isCmd = line.text.includes("~ %");
-    if (!isCmd) { setTyping(line.text); const t = setTimeout(() => setVisible((v) => v + 1), 40); return () => clearTimeout(t); }
+    if (!isCmd) { const t = setTimeout(() => setVisible((v) => v + 1), 40); return () => clearTimeout(t); }
     // Every chained timeout is tracked so cleanup (unmount, StrictMode re-run) stops the whole typing loop
     let timer: ReturnType<typeof setTimeout>;
-    let i = 0; setTyping("");
+    let i = 0;
     const type = () => {
       if (i <= line.text.length) { setTyping(line.text.slice(0, i)); i++; timer = setTimeout(type, 25); }
-      else { timer = setTimeout(() => setVisible((v) => v + 1), 200); }
+      else { timer = setTimeout(() => { setTyping(""); setVisible((v) => v + 1); }, 200); }
     };
     timer = setTimeout(type, visible === 0 ? 400 : 60);
     return () => clearTimeout(timer);
@@ -103,7 +103,7 @@ export function TerminalApp() {
   return (
     <div ref={scrollRef} className="h-full bg-[#0c0c0c] font-mono text-[13px] p-4 overflow-y-auto win-scroll leading-[1.6] whitespace-pre-wrap break-words" onClick={() => done && inputRef.current?.focus()}>
       {!cleared && initLines.slice(0, visible).map((l, i) => (<div key={i} className={l.color}>{l.text || "\u00A0"}</div>))}
-      {!cleared && visible < initLines.length && (<div className={initLines[visible]?.color}>{typing}{initLines[visible]?.text.includes("~ %") && <span className="cursor-blink text-white/70">▋</span>}</div>)}
+      {!cleared && visible < initLines.length && (<div className={initLines[visible].color}>{initLines[visible].text.includes("~ %") ? <>{typing}<span className="cursor-blink text-white/70">▋</span></> : initLines[visible].text}</div>)}
       {done && history.map((l, i) => (<div key={`h-${i}`} className={l.color}>{l.text || "\u00A0"}</div>))}
       {done && (
         <div className="flex items-center text-white/80">

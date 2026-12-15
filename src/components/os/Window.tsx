@@ -53,6 +53,7 @@ export function Window({
     const availH = vh - MENUBAR_H - DOCK_H - 2 * GAP;
     const w = Math.max(520, Math.min(defaultSize.w, vw - 2 * SIDE_GUTTER));
     const h = Math.max(380, Math.min(defaultSize.h, availH));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- measured from the viewport, before paint
     setSize({ w, h });
     setPos({
       x: Math.max(0, (vw - w) / 2),
