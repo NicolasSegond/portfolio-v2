@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
-  Activity, ArrowLeft, ArrowRight, Boxes, CalendarDays, CheckCircle2, Code2, Container, GitBranch, Globe, Mail,
+  Activity, ArrowLeft, ArrowRight, Boxes, CalendarDays, CheckCircle2, Code2, Container, GitBranch, Globe, Mail, MessageSquareReply,
   Briefcase, GraduationCap, LayoutDashboard, Layers, Maximize2, Server, ShieldCheck, Smartphone, Sparkles, SquareTerminal,
   Lightbulb, PlayCircle, Target, UserRound, Users, Workflow, X,
 } from "lucide-react";
@@ -17,6 +17,7 @@ const featureIcons: [RegExp, React.ReactNode][] = [
   [/assisté par ia/i, <Sparkles key="ai" size={18} />],
   [/epic|user stor|refinement/i, <Users key="u" size={18} />],
   [/e-mail/i, <Mail key="e" size={18} />],
+  [/réponse aux avis/i, <MessageSquareReply key="r" size={18} />],
   [/kafka|event|asynchrone|synchronisation/i, <Workflow key="w" size={18} />],
   [/auth|oauth|keycloak|jwt|token|rôle|sécuris/i, <ShieldCheck key="s" size={18} />],
   [/monitoring|prometheus|grafana/i, <Activity key="a" size={18} />],
