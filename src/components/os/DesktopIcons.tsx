@@ -48,7 +48,7 @@ type Item =
 const items: Item[] = [
   { kind: "app", id: "projets", label: "Projets", icon: <FolderIcon /> },
   { kind: "app", id: "parcours", label: "Parcours", icon: <FolderIcon /> },
-  { kind: "app", id: "certifs", label: "Certifications", icon: <FolderIcon /> },
+  { kind: "app", id: "certifs", label: "Diplômes", icon: <FolderIcon /> },
   { kind: "link", href: "/CV.pdf", label: "CV_Nicolas_Segond.pdf", icon: <DocIcon badge="PDF" color="#E5484D" />, external: true },
   { kind: "app", id: "contact", label: "Me contacter.vcf", icon: <DocIcon badge="VCF" color="#30A46C" /> },
   { kind: "link", href: personalInfo.linkedin, label: "LinkedIn", icon: <LinkIcon />, external: true },

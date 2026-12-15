@@ -184,7 +184,7 @@ export const apps: { id: LauncherId; icon: React.ReactNode; label: string; short
   { id: "contact", icon: <MessagesIcon />, label: "Contact", shortLabel: "Contact" },
   { id: "parcours", icon: <NotesIcon />, label: "Parcours", shortLabel: "Parcours" },
   { id: "terminal", icon: <TerminalIcon />, label: "Terminal", shortLabel: "Terminal" },
-  { id: "certifs", icon: <PhotosIcon />, label: "Certifications", shortLabel: "Certifs" },
+  { id: "certifs", icon: <PhotosIcon />, label: "Diplômes et certifications", shortLabel: "Diplômes" },
   { id: "cv", icon: <PreviewIcon />, label: "Mon CV (PDF)", shortLabel: "CV" },
 ];
 

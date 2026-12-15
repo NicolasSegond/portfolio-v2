@@ -31,8 +31,8 @@ export const pageTexts = {
     description: `Formations et expériences de ${name}, du BTS SIO au Mastère MAALSI en alternance.`,
   },
   certifications: {
-    title: `Certifications — ${name}`,
-    description: `Les certifications obtenues par ${name}.`,
+    title: `Diplômes et certifications — ${name}`,
+    description: `Les diplômes de ${name}, du BTS SIO au Mastère MAALSI (Bac+5), et ses formations complémentaires.`,
   },
   contact: {
     title: `Contact — ${name}`,

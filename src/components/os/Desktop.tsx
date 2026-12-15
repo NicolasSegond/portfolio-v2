@@ -37,7 +37,7 @@ const appConfig: Record<AppId, {
   projets: { title: "Projets", icon: <FolderGit2 size={11} />, component: null, defaultSize: { w: 1100, h: 680 } },
   parcours: { title: "Parcours", icon: <Briefcase size={11} />, component: <ParcoursApp />, defaultSize: { w: 1080, h: 620 } },
   terminal: { title: "Terminal — nicolas@portfolio", icon: <Terminal size={11} />, component: <TerminalApp />, defaultSize: { w: 1000, h: 580 } },
-  certifs: { title: "Certifications", icon: <Award size={11} />, component: <CertifsApp />, defaultSize: { w: 1050, h: 580 } },
+  certifs: { title: "Diplômes et certifications", icon: <Award size={11} />, component: <CertifsApp />, defaultSize: { w: 1050, h: 580 } },
   contact: { title: "Contact", icon: <Mail size={11} />, component: <ContactApp />, defaultSize: { w: 1000, h: 580 } },
   readme: { title: "Lisez-moi.txt", icon: <FileText size={11} />, component: <ReadmeApp />, defaultSize: { w: 480, h: 430 } },
 };

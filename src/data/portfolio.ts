@@ -319,6 +319,7 @@ export const projects = [
 /** Projects highlighted on the profile summary, in display order. */
 export const featuredProjects = ["microservice-collection", "ressources-relationnelles", "portfolio-v2"];
 
+/** Short online courses, shown after the degrees (which come from the timeline). */
 export const certifications = [
   {
     name: "HTML5",
