@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import { personalInfo, skills, projects, timeline, featuredProjects } from "@/data/portfolio";
-import { useOpenApp, useOpenProject, useReportRoute } from "@/components/os/OpenAppContext";
+import { AppLink } from "@/components/os/AppLink";
 import type { ProfileTab } from "@/lib/routes";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
@@ -22,15 +21,13 @@ const mainProjects = featuredProjects
   .map((slug) => projects.find((p) => p.slug === slug))
   .filter((p): p is (typeof projects)[number] => Boolean(p));
 
-/** `initialTab`: the tab a URL asked for (/competences, /statistiques), or the one last left open. */
-export function ProfileApp({ initialTab = "profil" }: { initialTab?: ProfileTab }) {
-  const [tab, setTab] = useState<ProfileTab>(initialTab);
-  useReportRoute("profil", { tab });
+const tabLabels: Record<ProfileTab, string> = { profil: "À propos", skills: "Compétences", stats: "Statistiques" };
+
+/** `tab` is held by Desktop, which keeps it in step with the URL (/competences, /statistiques). */
+export function ProfileApp({ tab = "profil" }: { tab?: ProfileTab }) {
   const { ref: containerRef, compact, width } = useContainerWidth();
   const wide = width >= 900;
   const github = useGitHubStats();
-  const openApp = useOpenApp();
-  const openProject = useOpenProject();
 
   const sidebarItems = [
     { section: "Favoris", items: [
@@ -58,7 +55,7 @@ export function ProfileApp({ initialTab = "profil" }: { initialTab?: ProfileTab 
               return "href" in item && item.href ? (
                 <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" className={className}>{content}</a>
               ) : (
-                <button key={item.id} onClick={() => setTab(item.id as ProfileTab)} aria-current={isActive ? "page" : undefined} className={className}>{content}</button>
+                <AppLink key={item.id} route={{ app: "profil", tab: item.id as ProfileTab }} aria-current={isActive ? "page" : undefined} className={className}>{content}</AppLink>
               );
             })}
           </div>
@@ -76,19 +73,16 @@ export function ProfileApp({ initialTab = "profil" }: { initialTab?: ProfileTab 
       <div className="flex-1 flex flex-col min-w-0">
         <div className="flex items-center gap-1 px-4 py-[6px] bg-[#28283c]/50 border-b border-white/[0.06] shrink-0 text-white/60 text-[12px]">
           <ChevronRight size={12} />
-          <span className="font-medium">{tab === "profil" ? "À propos" : tab === "skills" ? "Compétences" : "Statistiques"}</span>
+          {/* The "À propos" tab has its own h1: the name */}
+          {tab === "profil" ? <span className="font-medium">{tabLabels[tab]}</span> : <h1 className="font-medium">{tabLabels[tab]}</h1>}
         </div>
 
         {compact && (
           <div className="flex gap-1 px-4 py-2 bg-[#1e1e2e] border-b border-white/[0.06] shrink-0">
-            {([
-              { id: "profil", label: "À propos" },
-              { id: "skills", label: "Compétences" },
-              { id: "stats", label: "Statistiques" },
-            ] as const).map((t) => (
-              <button key={t.id} onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined} className={`px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all ${tab === t.id ? "bg-[#3B82F6]/20 text-white" : "text-white/60"}`}>
-                {t.label}
-              </button>
+            {(Object.keys(tabLabels) as ProfileTab[]).map((id) => (
+              <AppLink key={id} route={{ app: "profil", tab: id }} aria-current={tab === id ? "page" : undefined} className={`px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all ${tab === id ? "bg-[#3B82F6]/20 text-white" : "text-white/60"}`}>
+                {tabLabels[id]}
+              </AppLink>
             ))}
           </div>
         )}
@@ -136,7 +130,7 @@ export function ProfileApp({ initialTab = "profil" }: { initialTab?: ProfileTab 
                     {personalInfo.mainStack.map((t) => (
                       <span key={t} className="text-[12px] font-semibold px-2.5 py-1 rounded-md bg-accent/15 text-[#C4B5FD]">{t}</span>
                     ))}
-                    <button onClick={() => setTab("skills")} className="text-[12px] text-[#60A5FA] hover:text-[#93C5FD] px-1.5 transition-colors">+ toutes mes compétences</button>
+                    <AppLink route={{ app: "profil", tab: "skills" }} className="self-center text-[12px] text-[#60A5FA] hover:text-[#93C5FD] px-1.5 transition-colors">+ toutes mes compétences</AppLink>
                   </div>
                 </div>
               </div>
@@ -147,7 +141,7 @@ export function ProfileApp({ initialTab = "profil" }: { initialTab?: ProfileTab 
                   <h2 className="flex items-center gap-2 text-[18px] font-bold text-white">
                     <GraduationCap size={18} className="text-[#60A5FA]" aria-hidden="true" /> Parcours
                   </h2>
-                  <button onClick={() => openApp("parcours")} className="text-[13px] text-[#60A5FA] hover:text-[#93C5FD] transition-colors">Parcours détaillé →</button>
+                  <AppLink route={{ app: "parcours" }} className="text-[13px] text-[#60A5FA] hover:text-[#93C5FD] transition-colors">Parcours détaillé →</AppLink>
                 </div>
                 <ol className={wide ? "relative grid grid-cols-4 gap-4" : "relative space-y-4 pl-5"}>
                   {/* the line the dots sit on */}
@@ -179,13 +173,13 @@ export function ProfileApp({ initialTab = "profil" }: { initialTab?: ProfileTab 
                   <h2 className="flex items-center gap-2 text-[18px] font-bold text-white">
                     <FolderGit2 size={18} className="text-[#A78BFA]" aria-hidden="true" /> Projets principaux
                   </h2>
-                  <button onClick={() => openProject(null)} className="text-[13px] text-[#60A5FA] hover:text-[#93C5FD] transition-colors">Tous les projets ({projects.length}) →</button>
+                  <AppLink route={{ app: "projets" }} className="text-[13px] text-[#60A5FA] hover:text-[#93C5FD] transition-colors">Tous les projets ({projects.length}) →</AppLink>
                 </div>
                 <div className={`grid gap-4 ${wide ? "grid-cols-3" : compact ? "grid-cols-1" : "grid-cols-2"}`}>
                   {mainProjects.map((p) => (
-                    <button
+                    <AppLink
                       key={p.slug}
-                      onClick={() => openProject(p.slug)}
+                      route={{ app: "projets", slug: p.slug }}
                       className="group flex flex-col text-left rounded-2xl overflow-hidden bg-[#232338] border border-white/[0.06] hover:border-accent/50 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/30 transition-all duration-200"
                     >
                       <div className="relative aspect-video w-full overflow-hidden">
@@ -204,7 +198,7 @@ export function ProfileApp({ initialTab = "profil" }: { initialTab?: ProfileTab 
                           Voir le projet <ArrowRight size={14} aria-hidden="true" />
                         </span>
                       </div>
-                    </button>
+                    </AppLink>
                   ))}
                 </div>
               </section>

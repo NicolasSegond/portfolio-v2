@@ -102,6 +102,7 @@ export function TerminalApp() {
 
   return (
     <div ref={scrollRef} className="h-full bg-[#0c0c0c] font-mono text-[13px] p-4 overflow-y-auto win-scroll leading-[1.6] whitespace-pre-wrap break-words" onClick={() => done && inputRef.current?.focus()}>
+      <h1 className="sr-only">Terminal</h1>
       {!cleared && initLines.slice(0, visible).map((l, i) => (<div key={i} className={l.color}>{l.text || "\u00A0"}</div>))}
       {!cleared && visible < initLines.length && (<div className={initLines[visible].color}>{initLines[visible].text.includes("~ %") ? <>{typing}<span className="cursor-blink text-white/70">▋</span></> : initLines[visible].text}</div>)}
       {done && history.map((l, i) => (<div key={`h-${i}`} className={l.color}>{l.text || "\u00A0"}</div>))}

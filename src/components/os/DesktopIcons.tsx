@@ -3,6 +3,8 @@
 import { personalInfo } from "@/data/portfolio";
 import { LinkedInIcon } from "@/components/icons";
 import type { AppId } from "./Dock";
+import { isPlainClick } from "./AppLink";
+import { pathFor } from "@/lib/routes";
 
 /* macOS-style folder: tab + body, light blue */
 function FolderIcon() {
@@ -77,10 +79,15 @@ export function DesktopIcons({ onOpen }: { onOpen: (id: AppId) => void }) {
     >
       {items.map((it) =>
         it.kind === "app" ? (
-          <button key={it.label} onClick={() => onOpen(it.id)} className={cls}>
+          <a
+            key={it.label}
+            href={pathFor({ app: it.id }) ?? "#"}
+            onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); onOpen(it.id); } }}
+            className={cls}
+          >
             <span className="w-[52px] h-[48px] dock-icon">{it.icon}</span>
             {label(it.label)}
-          </button>
+          </a>
         ) : (
           <a key={it.label} href={it.href} target={it.external ? "_blank" : undefined} rel="noopener noreferrer" className={cls}>
             <span className="w-[52px] h-[48px] dock-icon">{it.icon}</span>

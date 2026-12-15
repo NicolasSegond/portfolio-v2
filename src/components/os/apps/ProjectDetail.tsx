@@ -8,6 +8,7 @@ import {
   Lightbulb, Target, UserRound, Users, Workflow, X,
 } from "lucide-react";
 import { projects } from "@/data/portfolio";
+import { AppLink } from "@/components/os/AppLink";
 import { catColors, groupTech } from "@/data/tech";
 
 type Project = (typeof projects)[number];
@@ -34,7 +35,7 @@ const HIGHLIGHTS = 4;
  * A project as a short case study: key facts, the stake, what I did, the architecture,
  * the stack by category, then previous / next project.
  */
-export function ProjectDetail({ project, onNavigate }: { project: Project; onNavigate: (p: Project) => void }) {
+export function ProjectDetail({ project }: { project: Project }) {
   const [zoom, setZoom] = useState(false);
   const idx = projects.findIndex((p) => p.slug === project.slug);
   const prev = projects[(idx - 1 + projects.length) % projects.length];
@@ -197,9 +198,9 @@ export function ProjectDetail({ project, onNavigate }: { project: Project; onNav
         {/* Previous / next */}
         <nav aria-label="Autres projets" className="grid grid-cols-2 gap-3 pt-2">
           {[{ p: prev, dir: "prev" as const }, { p: next, dir: "next" as const }].map(({ p, dir }) => (
-            <button
+            <AppLink
               key={dir}
-              onClick={() => onNavigate(p)}
+              route={{ app: "projets", slug: p.slug }}
               className={`group flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/[0.07] hover:border-accent/40 hover:bg-white/[0.07] transition-all ${dir === "next" ? "flex-row-reverse text-right" : "text-left"}`}
             >
               {dir === "prev" ? <ArrowLeft size={16} className="shrink-0 text-white/50" /> : <ArrowRight size={16} className="shrink-0 text-white/50" />}
@@ -207,7 +208,7 @@ export function ProjectDetail({ project, onNavigate }: { project: Project; onNav
                 <p className="text-[11px] text-white/50">{dir === "prev" ? "Projet précédent" : "Projet suivant"}</p>
                 <p className="text-[14px] font-semibold text-white/90 truncate">{p.title}</p>
               </div>
-            </button>
+            </AppLink>
           ))}
         </nav>
       </div>

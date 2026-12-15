@@ -56,9 +56,9 @@ export function CertifsApp() {
               <LayoutList size={14} />
             </button>
           </div>
-          <h2 className="text-[12px] font-semibold text-white/60">
+          <h1 className="text-[12px] font-semibold text-white/60">
             {shown.length} certification{shown.length > 1 ? "s" : ""}
-          </h2>
+          </h1>
         </div>
 
         {/* Source filter: in the sidebar on desktop, as pills when compact (phones) */}

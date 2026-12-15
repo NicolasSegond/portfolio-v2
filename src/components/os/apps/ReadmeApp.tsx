@@ -1,12 +1,10 @@
 "use client";
 
 import { personalInfo } from "@/data/portfolio";
-import { useOpenApp, useOpenProject } from "@/components/os/OpenAppContext";
+import { AppLink } from "@/components/os/AppLink";
 
 /** "Lisez-moi.txt" on the desktop: a plain how-to for visitors in a hurry or new to macOS. */
 export function ReadmeApp() {
-  const openApp = useOpenApp();
-  const openProject = useOpenProject();
   const link = "text-[#2563EB] underline underline-offset-2 hover:text-[#1D4ED8]";
 
   return (
@@ -19,8 +17,8 @@ export function ReadmeApp() {
       <ul className="space-y-1.5 mb-4">
         <li>📄 Mon CV : <a href="/CV.pdf" target="_blank" rel="noopener noreferrer" className={link}>le télécharger en PDF</a></li>
         <li>✉️ Me contacter : <a href={`mailto:${personalInfo.email}`} className={link}>{personalInfo.email}</a> ou <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className={link}>LinkedIn</a></li>
-        <li>📁 Tous mes projets : <button onClick={() => openProject(null)} className={link}>ouvrir le dossier Projets</button></li>
-        <li>🗒️ Mon parcours détaillé : <button onClick={() => openApp("parcours")} className={link}>ouvrir le dossier Parcours</button></li>
+        <li>📁 Tous mes projets : <AppLink route={{ app: "projets" }} className={link}>ouvrir le dossier Projets</AppLink></li>
+        <li>🗒️ Mon parcours détaillé : <AppLink route={{ app: "parcours" }} className={link}>ouvrir le dossier Parcours</AppLink></li>
       </ul>
       <p className="mb-4 text-[#4B4B55]">
         Ce site imite le bureau d&apos;un Mac : les dossiers à droite et les icônes du dock en bas ouvrent chacun une fenêtre.

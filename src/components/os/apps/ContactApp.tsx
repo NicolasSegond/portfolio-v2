@@ -76,7 +76,7 @@ export function ContactApp() {
           <div className="flex items-center gap-3">
             <Image src={personalInfo.photo} alt="" width={28} height={28} className="rounded-full w-7 h-7 object-cover" />
             <div>
-              <p className="text-[13px] font-semibold text-white/80">Nicolas Segond</p>
+              <h1 className="text-[13px] font-semibold text-white/80"><span className="sr-only">Contacter </span>Nicolas Segond</h1>
               <p className="text-[10px] text-[#22C55E]">En ligne</p>
             </div>
           </div>
