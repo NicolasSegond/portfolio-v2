@@ -12,11 +12,11 @@ const name = personalInfo.name;
 export const pageTexts = {
   accueil: {
     title: `${name} — ${personalInfo.title}`,
-    description: `Portfolio interactif de ${name}, développeur fullstack (React, Next.js, Symfony, microservices). Projets, parcours, certifications et contact.`,
+    description: `Portfolio interactif de ${name}, développeur fullstack (React, Symfony, API Platform). Projets, parcours, diplômes et contact.`,
   },
   competences: {
     title: `Compétences — ${name}`,
-    description: `Les compétences techniques de ${name} : ${personalInfo.mainStack.join(", ")}, microservices, DevOps et monitoring.`,
+    description: `Les compétences techniques de ${name} : ${personalInfo.mainStack.join(", ")}, microservices, DevOps, monitoring et langues.`,
   },
   statistiques: {
     title: `Statistiques GitHub — ${name}`,

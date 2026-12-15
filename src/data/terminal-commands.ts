@@ -1,4 +1,4 @@
-import { personalInfo, siteAddress } from "./portfolio";
+import { personalInfo, projects, siteAddress, skills, spokenLanguages } from "./portfolio";
 
 type Line = { text: string; color: string };
 
@@ -29,6 +29,7 @@ export const commandResponses: Record<string, { lines: Line[] }> = {
     { text: "│ 🎓 Bac+5 Mastère MAALSI @ CESI               │", color: "text-[#60A5FA]" },
     { text: "│ 🏢 3 ans alternance @ Topo Marketing Group    │", color: "text-[#FACC15]" },
     { text: "│ 📍 Lille · ouvert au remote                   │", color: "text-white/55" },
+    { text: "│ 🌍 Français · Anglais intermédiaire           │", color: "text-white/55" },
     { text: "│ 🟢 Disponible immédiatement · CDI ou CDD       │", color: "text-[#4ADE80]" },
     { text: "│                                               │", color: "text-white/50" },
     { text: "│ \"Je build des apps de A à Z — du design       │", color: "text-white/55" },
@@ -49,7 +50,7 @@ export const commandResponses: Record<string, { lines: Line[] }> = {
     { text: "   ├── Monitoring : Prometheus + Grafana", color: "text-[#FACC15]/70" },
     { text: "   ├── Auth : Keycloak, Ory Hydra", color: "text-[#FACC15]/70" },
     { text: "   ├── Gestion de projets, recueil de besoins clients", color: "text-[#FACC15]/70" },
-    { text: "   └── Stack : React, Symfony, TypeScript, Docker, K8s", color: "text-[#FACC15]/70" },
+    { text: "   └── Stack : React, Symfony, API Platform, PHP, Docker, CI/CD", color: "text-[#FACC15]/70" },
     { text: "", color: "" },
     { text: "🏢 Stagiaire Développeur Web — Diggit-All", color: "text-white/80" },
     { text: "   📍 Lens · 2023 (7 semaines)", color: "text-white/55" },
@@ -83,28 +84,17 @@ export const commandResponses: Record<string, { lines: Line[] }> = {
   skills: cmd([
     { text: "📦 skills/ — Stack technique complète", color: "text-[#4ADE80]" },
     { text: "", color: "" },
-    { text: "  Languages     TypeScript · JavaScript · PHP · Python · SQL · HTML · CSS", color: "text-[#22D3EE]" },
-    { text: "  Frontend      React · Next.js · Tailwind CSS · jQuery · Vue.js", color: "text-[#22D3EE]" },
-    { text: "  Backend       Symfony · API Platform · Node.js", color: "text-[#22D3EE]" },
-    { text: "  Data          PostgreSQL · MySQL · MongoDB · Kafka · RabbitMQ", color: "text-[#22D3EE]" },
-    { text: "  DevOps        Docker · Kubernetes · CI/CD · WSL · Linux", color: "text-[#22D3EE]" },
-    { text: "  Infra & Auth  Traefik · Kong · Keycloak · Ory Hydra", color: "text-[#22D3EE]" },
-    { text: "  Monitoring    Prometheus · Grafana", color: "text-[#22D3EE]" },
-    { text: "  Outils        Git (Hub & Lab) · WordPress · Figma", color: "text-[#22D3EE]" },
+    ...Object.entries(skills).map(([cat, items]) => ({ text: `  ${cat.padEnd(14)}${items.join(" · ")}`, color: "text-[#22D3EE]" })),
     { text: "", color: "" },
-    { text: "  Total: 30+ technologies · En constante évolution 📈", color: "text-white/55" },
+    { text: `  Au quotidien  ${personalInfo.mainStack.join(" · ")}`, color: "text-[#4ADE80]" },
+    { text: `  Langues       ${spokenLanguages.map((l) => `${l.name} (${l.level.toLowerCase()})`).join(" · ")}`, color: "text-white/55" },
   ]),
   projects: cmd([
     { text: "📁 projects/ — Projets réalisés", color: "text-[#EC4899]" },
     { text: "", color: "" },
-    { text: "  🌐 Portfolio v2        Next.js · React · TypeScript · Tailwind · Framer Motion", color: "text-white/60" },
-    { text: "  🏗️  MicroService Collection  Symfony · React · Kafka · Keycloak · Kubernetes", color: "text-white/60" },
-    { text: "  📚 Ressources RE       PHP · React · Flutter · Docker · MySQL", color: "text-white/60" },
-    { text: "  💊 GSB Extranet        PHP · Symfony · MySQL · Bootstrap", color: "text-white/60" },
-    { text: "  📱 GSB Mobile          Java · Android · API REST · SQLite", color: "text-white/60" },
-    { text: "  🖥️  GSB Client Lourd    C# · .NET · Windows Forms · SQL Server", color: "text-white/60" },
+    ...projects.map((p) => ({ text: `  ${p.category === "pro" ? "🏢" : p.category === "etude" ? "🎓" : "🌐"} ${p.title} — ${p.tech.slice(0, 5).join(" · ")}`, color: "text-white/60" })),
     { text: "", color: "" },
-    { text: "  Ouvre l'app Notes (Parcours) dans le dock pour les détails ! 🗒️", color: "text-white/50" },
+    { text: "  Ouvre l'app Projets dans le dock pour les détails ! 🧭", color: "text-white/50" },
   ]),
   contact: cmd([
     { text: "📬 contact/ — Me joindre", color: "text-[#F97316]" },
@@ -123,7 +113,7 @@ export const commandResponses: Record<string, { lines: Line[] }> = {
   "sudo rm -rf /": cmd([
     { text: "🚨 ALERTE ROUGE 🚨", color: "text-[#EF4444]" },
     { text: "sudo: impossible de détruire ce portfolio.", color: "text-[#EF4444]" },
-    { text: "Il est protégé par 30+ technologies et 3 ans d'alternance.", color: "text-white/55" },
+    { text: "Il est protégé par 3 ans d'alternance et beaucoup de café.", color: "text-white/55" },
     { text: "Nice try though 😏", color: "text-white/55" },
   ]),
   "sudo rm -rf": cmd([
@@ -202,7 +192,7 @@ export const commandResponses: Record<string, { lines: Line[] }> = {
     { text: "", color: "" },
     { text: "  ✅ 3 ans d'alternance en conditions réelles", color: "text-white/60" },
     { text: "  ✅ Bac+5 MAALSI (Architecture & SI)", color: "text-white/60" },
-    { text: "  ✅ 30+ technologies maîtrisées", color: "text-white/60" },
+    { text: "  ✅ React, Symfony et API Platform au quotidien", color: "text-white/60" },
     { text: "  ✅ Disponible immédiatement (CDI ou CDD)", color: "text-white/60" },
     { text: "  ✅ Café inclus ☕", color: "text-white/60" },
     { text: "", color: "" },
@@ -251,7 +241,7 @@ export const commandResponses: Record<string, { lines: Line[] }> = {
     { text: "DESCRIPTION", color: "text-white/80" },
     { text: "       Développe des applications web complètes, du front au back,", color: "text-white/50" },
     { text: "       en passant par le DevOps et l'infrastructure. N'a pas peur", color: "text-white/50" },
-    { text: "       du YAML. Survit au CSS. Parle couramment TypeScript.", color: "text-white/50" },
+    { text: "       du YAML. Survit au CSS. Parle couramment Symfony.", color: "text-white/50" },
     { text: "", color: "" },
     { text: "BUGS", color: "text-white/80" },
     { text: "       Aucun bug connu. (enfin, en prod du moins)", color: "text-white/55" },

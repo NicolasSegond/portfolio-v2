@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { personalInfo } from "@/data/portfolio";
 import { ActivityCalendar, type Activity } from "react-activity-calendar";
 
-type Stats = { publicRepos: number; totalStars: number; topLangs: { name: string; count: number; pct: number }[] };
+type Stats = { publicRepos: number; languageCount: number; topLangs: { name: string; count: number; pct: number }[] };
 export type GHData = { stats: Stats; contributions: Activity[]; totalContributions: number };
 
 const username = personalInfo.github.replace("https://github.com/", "");

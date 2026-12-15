@@ -1,14 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { personalInfo, skills, projects, timeline, featuredProjects, type Project } from "@/data/portfolio";
+import { personalInfo, skills, spokenLanguages, projects, timeline, featuredProjects, type Project } from "@/data/portfolio";
 import { AppLink } from "@/components/os/AppLink";
 import { CopyEmailButton } from "@/components/os/CopyEmailButton";
 import type { ProfileTab } from "@/lib/routes";
 import { ProjectCover } from "@/components/os/ProjectCover";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
-import { ChevronRight, Clock, Star, Tag, HardDrive, User, Code, BarChart3, FolderGit2, Zap, Briefcase, MapPin, FileDown, Mail, ArrowRight, GraduationCap } from "lucide-react";
+import { ChevronRight, Clock, Tag, HardDrive, User, Code, BarChart3, FolderGit2, Zap, Languages, Briefcase, MapPin, FileDown, Mail, ArrowRight, GraduationCap } from "lucide-react";
 import { GitHubStats, useGitHubStats } from "@/components/os/GitHubStats";
 import { catColors } from "@/data/tech";
 
@@ -103,6 +103,7 @@ export function ProfileApp({ tab = "profil" }: { tab?: ProfileTab }) {
                   <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">{personalInfo.name}</h1>
                   <p className="text-white/85 font-semibold text-base sm:text-lg">{personalInfo.headline}</p>
                   <p className="text-white/65 text-[13px] sm:text-[14px] mt-0.5">Bac+5 · {personalInfo.yearsExperience} ans d&apos;expérience en entreprise</p>
+                  <p className="text-white/65 text-[13px] sm:text-[14px]">{personalInfo.openTo}</p>
                   <div className="flex items-center gap-1.5 mt-3 flex-wrap justify-center sm:justify-start">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#22C55E]/15 text-[#4ADE80] text-[12px] font-semibold">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#4ADE80]" aria-hidden="true" />{personalInfo.availability}
@@ -111,7 +112,10 @@ export function ProfileApp({ tab = "profil" }: { tab?: ProfileTab }) {
                       <Briefcase size={12} aria-hidden="true" />{personalInfo.contract}
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.07] text-white/80 text-[12px] font-medium">
-                      <MapPin size={12} aria-hidden="true" />{personalInfo.location} · {personalInfo.remote}
+                      <MapPin size={12} aria-hidden="true" />{personalInfo.location} · {personalInfo.relocation} · {personalInfo.remote}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.07] text-white/80 text-[12px] font-medium">
+                      <Languages size={12} aria-hidden="true" />Anglais intermédiaire
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-4 flex-wrap justify-center sm:justify-start">
@@ -210,6 +214,14 @@ export function ProfileApp({ tab = "profil" }: { tab?: ProfileTab }) {
 
           {tab === "skills" && (
             <div className="space-y-6">
+              <div className="bg-white/[0.03] rounded-xl border border-white/[0.06] overflow-hidden">
+                <h2 className="px-4 py-2.5 bg-white/[0.02] border-b border-white/[0.04] text-[11px] font-bold uppercase tracking-[0.12em] text-white/55">Langues</h2>
+                <ul className="p-3 flex flex-wrap gap-2">
+                  {spokenLanguages.map((l) => (
+                    <li key={l.name} className="text-[12px] px-3 py-1.5 rounded-lg bg-white/[0.06] text-white/65"><strong className="font-semibold text-white/90">{l.name}</strong> · {l.level}</li>
+                  ))}
+                </ul>
+              </div>
               {Object.entries(skills).map(([cat, items]) => (
                 <div key={cat} className="bg-white/[0.03] rounded-xl border border-white/[0.06] overflow-hidden">
                   <div className="px-4 py-2.5 bg-white/[0.02] border-b border-white/[0.04]">
@@ -232,7 +244,7 @@ export function ProfileApp({ tab = "profil" }: { tab?: ProfileTab }) {
                   const fmt = (n?: number) => (typeof n === "number" ? String(n) : "—");
                   return [
                     { val: fmt(github?.stats.publicRepos), label: "Repositories", icon: <FolderGit2 size={18} />, color: "text-accent bg-accent/10" },
-                    { val: fmt(github?.stats.totalStars), label: "Stars", icon: <Star size={18} />, color: "text-[#EAB308] bg-[#EAB308]/10" },
+                    { val: fmt(github?.stats.languageCount), label: "Langages utilisés", icon: <Code size={18} />, color: "text-[#EAB308] bg-[#EAB308]/10" },
                     { val: fmt(github?.totalContributions), label: "Contributions (an)", icon: <Zap size={18} />, color: "text-[#22C55E] bg-[#22C55E]/10" },
                     { val: `${personalInfo.yearsExperience} ans`, label: "Expérience", icon: <Clock size={18} />, color: "text-[#EA580C] bg-[#EA580C]/10" },
                   ];

@@ -8,17 +8,27 @@ export const personalInfo = {
   headline: "Développeur Fullstack React / Symfony",
   availability: "Disponible immédiatement",
   contract: "CDI ou CDD",
+  /** Where the job is wanted, not where home is. */
   location: "Lille",
+  relocation: "Prêt à déménager",
+  /** Roles open to, besides the headline. */
+  openTo: "Ouvert aussi à la gestion de projet et au lead technique",
   remote: "Ouvert au remote",
   /** Years in a company (work-study at Topo), short internships not counted. */
   yearsExperience: 3,
-  mainStack: ["React", "Next.js", "TypeScript", "Symfony", "PHP", "Docker"],
+  mainStack: ["React", "Symfony", "API Platform", "PHP", "JavaScript", "CI/CD"],
   bio: "Je build des apps de A à Z — du design system au pipeline Kubernetes. 3 ans d'alternance en conditions réelles, un mastère en poche, et une obsession pour le code propre et les archis scalables.",
   email: "nicolassegond0@gmail.com",
   linkedin: "https://www.linkedin.com/in/nicolassegond/",
   github: "https://github.com/NicolasSegond",
   photo: "/photo1.webp",
 };
+
+export const spokenLanguages = [
+  { name: "Français", level: "Langue maternelle" },
+  { name: "Anglais", level: "Intermédiaire" },
+  { name: "Espagnol", level: "Notions scolaires" },
+];
 
 export const skills = {
   "Languages": ["TypeScript", "JavaScript", "PHP", "Python", "SQL", "HTML", "CSS"],

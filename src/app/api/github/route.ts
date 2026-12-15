@@ -10,7 +10,6 @@ query($login: String!) {
     repositories(first: 100, ownerAffiliations: OWNER, orderBy: {field: UPDATED_AT, direction: DESC}) {
       totalCount
       nodes {
-        stargazerCount
         primaryLanguage { name }
       }
     }
@@ -36,7 +35,7 @@ type GraphQLResponse = {
     user: {
       repositories: {
         totalCount: number;
-        nodes: { stargazerCount: number; primaryLanguage: { name: string } | null }[];
+        nodes: { primaryLanguage: { name: string } | null }[];
       };
       contributionsCollection: {
         contributionCalendar: {
@@ -86,7 +85,6 @@ export async function GET() {
     // Stats
     const repos = user.repositories.nodes;
     const publicRepos = user.repositories.totalCount;
-    const totalStars = repos.reduce((sum, r) => sum + (r.stargazerCount || 0), 0);
 
     const langMap: Record<string, number> = {};
     repos.forEach((r) => {
@@ -112,7 +110,7 @@ export async function GET() {
 
     return NextResponse.json(
       {
-        stats: { publicRepos, totalStars, topLangs },
+        stats: { publicRepos, languageCount: Object.keys(langMap).length, topLangs },
         contributions,
         totalContributions: calendar.totalContributions,
       },
