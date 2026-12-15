@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import { Lock, Plus, ChevronLeft, ChevronRight, RotateCw, ExternalLink, ArrowRight } from "lucide-react";
 import Image from "next/image";
-import { projects, projectCategories } from "@/data/portfolio";
+import { projects, projectCategories, siteAddress } from "@/data/portfolio";
 import { motion, AnimatePresence } from "framer-motion";
 import { ProjectDetail } from "./ProjectDetail";
 import { AppLink } from "@/components/os/AppLink";
@@ -60,7 +60,7 @@ export function ProjectsApp({ slug }: { slug?: string }) {
         <span aria-hidden="true" className="max-md:hidden p-1 rounded-md text-white/15"><ChevronRight size={16} strokeWidth={2.5} /></span>
         <div className="flex-1 max-w-2xl mx-auto flex items-center justify-center gap-2 bg-[#181828] rounded-lg px-4 py-[6px] border border-white/[0.06]">
           <Lock size={11} className="text-[#4ADE80]/60" />
-          <span className="text-[12px] text-white/55 truncate font-medium">nicolassegond.fr{selected ? `/projets/${selected.slug}` : "/projets"}</span>
+          <span className="text-[12px] text-white/55 truncate font-medium">{siteAddress}{selected ? `/projets/${selected.slug}` : "/projets"}</span>
         </div>
         <span aria-hidden="true" className="max-md:hidden p-1 rounded-md text-white/25"><RotateCw size={14} /></span>
       </div>

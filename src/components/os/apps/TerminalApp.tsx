@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { commandResponses } from "@/data/terminal-commands";
+import { siteAddress } from "@/data/portfolio";
 
 type Line = { text: string; color: string };
 
@@ -33,7 +34,7 @@ const initLines = [
   { text: "", color: "" },
   { text: "nicolas@macbook ~ % neofetch", color: "text-white/80" },
   { text: "                    OS: macOS Portfolio 1.0", color: "text-[#EC4899]" },
-  { text: "     ██████████     Host: nicolassegond.fr", color: "text-[#EC4899]" },
+  { text: `     ██████████     Host: ${siteAddress}`, color: "text-[#EC4899]" },
   { text: "   ██          ██   Kernel: Next.js 16 + React 19", color: "text-[#EC4899]" },
   { text: "  ██    ████    ██  Shell: zsh + TypeScript", color: "text-[#EC4899]" },
   { text: "  ██  ████████  ██  Theme: Tailwind CSS v4", color: "text-[#EC4899]" },

@@ -1,3 +1,6 @@
+/** Where the site is online, for the links and texts that name it. */
+export const siteAddress = "portfolio-v2-blush-theta.vercel.app";
+
 export const personalInfo = {
   name: "Nicolas Segond",
   title: "Développeur Fullstack",
@@ -193,7 +196,7 @@ export const projects = [
     tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion"],
     image: "/projects/portfolio-v2.webp",
     repo: "https://github.com/NicolasSegond/portfolio-v2",
-    demo: "https://nicolassegond.fr",
+    demo: `https://${siteAddress}`,
     details: {
       context: "Projet personnel de refonte complète de mon portfolio. L'idée : reproduire un environnement macOS dans le navigateur pour présenter mon parcours, mes projets et mes compétences de manière originale.",
       features: [

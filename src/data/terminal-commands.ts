@@ -1,4 +1,4 @@
-import { personalInfo } from "./portfolio";
+import { personalInfo, siteAddress } from "./portfolio";
 
 type Line = { text: string; color: string };
 
@@ -155,11 +155,11 @@ export const commandResponses: Record<string, { lines: Line[] }> = {
     { text: "Indice: tape le Konami Code sur ton clavier (↑↑↓↓←→←→BA)", color: "text-white/50" },
   ]),
   ping: cmd([
-    { text: "PING nicolassegond.fr (127.0.0.1): 56 data bytes", color: "text-white/50" },
+    { text: `PING ${siteAddress} (127.0.0.1): 56 data bytes`, color: "text-white/50" },
     { text: "64 bytes from 127.0.0.1: icmp_seq=0 ttl=64 time=0.042 ms", color: "text-white/55" },
     { text: "64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.038 ms", color: "text-white/55" },
     { text: "64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.001 ms ← oui c'est rapide 😎", color: "text-[#4ADE80]" },
-    { text: "--- nicolassegond.fr ping statistics ---", color: "text-white/55" },
+    { text: `--- ${siteAddress} ping statistics ---`, color: "text-white/55" },
     { text: "3 packets transmitted, 3 received, 0% packet loss", color: "text-white/55" },
     { text: "Conclusion: le portfolio est UP et le dev aussi. 🟢", color: "text-white/50" },
   ]),
