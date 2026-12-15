@@ -3,18 +3,20 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
-  Activity, ArrowLeft, ArrowRight, Boxes, CalendarDays, CheckCircle2, Code2, Container, GitBranch, Globe,
-  GraduationCap, LayoutDashboard, Layers, Maximize2, Server, ShieldCheck, Smartphone, Sparkles, SquareTerminal,
+  Activity, ArrowLeft, ArrowRight, Boxes, CalendarDays, CheckCircle2, Code2, Container, GitBranch, Globe, Mail,
+  Briefcase, GraduationCap, LayoutDashboard, Layers, Maximize2, Server, ShieldCheck, Smartphone, Sparkles, SquareTerminal,
   Lightbulb, Target, UserRound, Users, Workflow, X,
 } from "lucide-react";
-import { projects } from "@/data/portfolio";
+import { projects, type Project } from "@/data/portfolio";
 import { AppLink } from "@/components/os/AppLink";
+import { ProjectCover } from "@/components/os/ProjectCover";
 import { catColors, groupTech } from "@/data/tech";
-
-type Project = (typeof projects)[number];
 
 /** Picks an icon for a feature line from its wording (first match wins). */
 const featureIcons: [RegExp, React.ReactNode][] = [
+  [/assisté par ia/i, <Sparkles key="ai" size={18} />],
+  [/epic|user stor|refinement/i, <Users key="u" size={18} />],
+  [/e-mail/i, <Mail key="e" size={18} />],
   [/kafka|event|asynchrone|synchronisation/i, <Workflow key="w" size={18} />],
   [/auth|oauth|keycloak|jwt|token|rôle|sécuris/i, <ShieldCheck key="s" size={18} />],
   [/monitoring|prometheus|grafana/i, <Activity key="a" size={18} />],
@@ -56,13 +58,17 @@ export function ProjectDetail({ project }: { project: Project }) {
   return (
     <article className="pb-10">
       {/* Hero: big image, opens full screen */}
-      <button onClick={() => setZoom(true)} className="group relative block w-full aspect-video sm:aspect-[21/9] max-h-[320px] overflow-hidden" aria-label="Agrandir l'image">
-        <Image src={project.image} alt={project.title} fill className="object-cover" sizes="(max-width: 1280px) 100vw, 1280px" />
+      <div className="group relative w-full aspect-video sm:aspect-[21/9] max-h-[320px] overflow-hidden">
+        <ProjectCover project={project} alt={project.title} sizes="(max-width: 1280px) 100vw, 1280px" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#12121f] via-[#12121f]/40 to-transparent" />
-        <span className="absolute top-3 right-3 p-2 rounded-full bg-black/50 text-white/80 opacity-0 group-hover:opacity-100 max-md:opacity-100 transition-opacity">
-          <Maximize2 size={14} />
-        </span>
-      </button>
+        {project.image && (
+          <button onClick={() => setZoom(true)} aria-label="Agrandir l'image" className="absolute inset-0 w-full cursor-pointer">
+            <span className="absolute top-3 right-3 p-2 rounded-full bg-black/50 text-white/80 opacity-0 group-hover:opacity-100 max-md:opacity-100 transition-opacity">
+              <Maximize2 size={14} />
+            </span>
+          </button>
+        )}
+      </div>
 
       <div className="max-w-4xl mx-auto px-5 sm:px-8 -mt-16 relative space-y-7">
         {/* Title + actions */}
@@ -81,15 +87,15 @@ export function ProjectDetail({ project }: { project: Project }) {
                 <Globe size={15} /> Voir le site
               </a>
             )}
-            {!project.repo && !project.demo && <span className="text-[12px] text-white/50 italic">Code non publié (projet scolaire)</span>}
+            {!project.repo && !project.demo && <span className="text-[12px] text-white/50 italic">Code non publié ({project.category === "pro" ? "projet d'entreprise" : "projet scolaire"})</span>}
           </div>
         </header>
 
         {/* Key facts */}
-        <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-xl overflow-hidden border border-white/[0.08] bg-white/[0.08]">
+        <dl className="grid grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none gap-px rounded-xl overflow-hidden border border-white/[0.08] bg-white/[0.08]">
           {[
-            { icon: <CalendarDays size={16} />, label: "Année", value: project.year },
-            { icon: <GraduationCap size={16} />, label: "Cadre", value: project.frame },
+            ...(project.year ? [{ icon: <CalendarDays size={16} />, label: "Année", value: project.year }] : []),
+            { icon: project.category === "pro" ? <Briefcase size={16} /> : <GraduationCap size={16} />, label: "Cadre", value: project.frame },
             { icon: <Users size={16} />, label: "Équipe", value: project.team },
             { icon: <UserRound size={16} />, label: "Mon rôle", value: roleTitle },
           ].map((f) => (
@@ -213,7 +219,7 @@ export function ProjectDetail({ project }: { project: Project }) {
         </nav>
       </div>
 
-      {zoom && <ImageZoom src={project.image} alt={project.title} onClose={() => setZoom(false)} />}
+      {zoom && project.image && <ImageZoom src={project.image} alt={project.title} onClose={() => setZoom(false)} />}
     </article>
   );
 }

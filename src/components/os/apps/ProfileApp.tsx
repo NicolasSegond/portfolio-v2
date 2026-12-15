@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { personalInfo, skills, projects, timeline, featuredProjects } from "@/data/portfolio";
+import { personalInfo, skills, projects, timeline, featuredProjects, type Project } from "@/data/portfolio";
 import { AppLink } from "@/components/os/AppLink";
 import { CopyEmailButton } from "@/components/os/CopyEmailButton";
 import type { ProfileTab } from "@/lib/routes";
+import { ProjectCover } from "@/components/os/ProjectCover";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 import { ChevronRight, Clock, Star, Tag, HardDrive, User, Code, BarChart3, FolderGit2, Zap, Briefcase, MapPin, FileDown, Mail, ArrowRight, GraduationCap } from "lucide-react";
@@ -20,7 +21,7 @@ const careerSummary = timeline
 
 const mainProjects = featuredProjects
   .map((slug) => projects.find((p) => p.slug === slug))
-  .filter((p): p is (typeof projects)[number] => Boolean(p));
+  .filter((p): p is Project => Boolean(p));
 
 const tabLabels: Record<ProfileTab, string> = { profil: "À propos", skills: "Compétences", stats: "Statistiques" };
 
@@ -185,7 +186,7 @@ export function ProfileApp({ tab = "profil" }: { tab?: ProfileTab }) {
                       className="group flex flex-col text-left rounded-2xl overflow-hidden bg-[#232338] border border-white/[0.06] hover:border-accent/50 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/30 transition-all duration-200"
                     >
                       <div className="relative aspect-video w-full overflow-hidden">
-                        <Image src={p.image} alt="" fill sizes="(max-width: 768px) 100vw, 380px" className="object-cover group-hover:scale-[1.04] transition-transform duration-500" />
+                        <ProjectCover project={p} alt="" sizes="(max-width: 768px) 100vw, 380px" className="group-hover:scale-[1.04] transition-transform duration-500" />
                       </div>
                       <div className="flex-1 flex flex-col p-4">
                         <p className="text-[11px] font-bold uppercase tracking-wider text-[#A78BFA]">{p.subtitle} <span className="text-white/45">· {p.team}</span></p>

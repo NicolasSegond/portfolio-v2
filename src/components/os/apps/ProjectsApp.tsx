@@ -2,15 +2,15 @@
 
 import { useEffect, useState, useMemo, useRef } from "react";
 import { Lock, Plus, ChevronLeft, ChevronRight, RotateCw, ExternalLink, ArrowRight } from "lucide-react";
-import Image from "next/image";
 import { projects, projectCategories, siteAddress } from "@/data/portfolio";
 import { motion, AnimatePresence } from "framer-motion";
 import { ProjectDetail } from "./ProjectDetail";
 import { AppLink } from "@/components/os/AppLink";
+import { ProjectCover } from "@/components/os/ProjectCover";
 
 const tagColors = ["bg-accent/15 text-accent", "bg-[#E11D48]/15 text-[#E11D48]", "bg-[#0284C7]/15 text-[#0284C7]", "bg-[#EA580C]/15 text-[#EA580C]", "bg-[#059669]/15 text-[#059669]"];
 
-const ITEMS_PER_PAGE = 6;
+const ITEMS_PER_PAGE = 9;
 
 /** `slug`: the project shown, or the list without one. Held by Desktop, which keeps it in step with the URL. */
 export function ProjectsApp({ slug }: { slug?: string }) {
@@ -81,7 +81,7 @@ export function ProjectsApp({ slug }: { slug?: string }) {
               {filtered.length > 0 && (
                 <AppLink route={{ app: "projets", slug: filtered[0].slug }} className="group w-full text-left relative block">
                   <div className="relative aspect-video sm:aspect-[21/9] max-h-[240px] w-full overflow-hidden">
-                    <Image src={filtered[0].image} alt={filtered[0].title} fill className="object-cover group-hover:scale-[1.03] transition-transform duration-1000" sizes="(max-width: 1280px) 100vw, 1280px" />
+                    <ProjectCover project={filtered[0]} alt="" className="group-hover:scale-[1.03] transition-transform duration-1000" sizes="(max-width: 1280px) 100vw, 1280px" />
                     <div className="absolute inset-0 bg-gradient-to-r from-[#12121f]/95 via-[#12121f]/70 to-transparent" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#12121f] via-transparent to-transparent" />
                     <div className="absolute bottom-0 left-0 p-5 sm:p-8 max-w-md">
@@ -103,7 +103,7 @@ export function ProjectsApp({ slug }: { slug?: string }) {
 
               {/* Section header + filters */}
               <div className="flex items-center justify-between px-4 sm:px-6 pt-5 pb-4">
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {projectCategories.map((c) => (
                     <button key={c.value} onClick={() => handleFilter(c.value)}
                       className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-all ${filter === c.value ? "bg-accent text-white" : "bg-white/[0.04] text-white/55 hover:text-white/60 hover:bg-white/[0.07]"}`}
@@ -135,7 +135,7 @@ export function ProjectsApp({ slug }: { slug?: string }) {
                           className="group text-left rounded-2xl overflow-hidden border border-white/[0.06] hover:border-accent/30 transition-all duration-300 bg-[#181828]"
                         >
                           <div className="relative aspect-video overflow-hidden">
-                            <Image src={p.image} alt={p.title} fill className="object-cover group-hover:scale-[1.05] transition-transform duration-700" sizes="400px" />
+                            <ProjectCover project={p} alt="" className="group-hover:scale-[1.05] transition-transform duration-700" sizes="400px" />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#181828] via-transparent to-transparent opacity-80" />
                             {/* Badge */}
                             <div className="absolute top-2 left-2">

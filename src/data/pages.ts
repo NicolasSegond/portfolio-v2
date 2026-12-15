@@ -1,4 +1,4 @@
-import { personalInfo, projects } from "./portfolio";
+import { personalInfo, type Project } from "./portfolio";
 
 /**
  * Title and description of each page, for the browser tab, search engines and share previews.
@@ -47,6 +47,6 @@ export const pageTexts = {
 export type PageId = keyof typeof pageTexts;
 
 /** A project's page: its own title and description. */
-export function projectPageText(project: (typeof projects)[number]): PageText {
+export function projectPageText(project: Project): PageText {
   return { title: `${project.title} — ${project.subtitle} · ${name}`, description: project.description };
 }

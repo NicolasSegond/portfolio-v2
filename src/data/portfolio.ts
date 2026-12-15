@@ -73,7 +73,7 @@ export const timeline = [
     year: "2023 — 2026",
     title: "Développeur Fullstack — Topo Marketing Group",
     location: "Villeneuve-d'Ascq",
-    description: "Création de Dynamic Reports, maintenance et évolution d'applications en production, gestion de projets, recueil de besoins clients, CI/CD, monitoring.",
+    description: "Participation à la refonte (cadrage des epics, user stories, refinement, développement assisté par IA, relecture de merge requests), réalisation d'une plateforme de feedback management de A à Z, création de Dynamic Reports (dashboards interactifs), maintenance d'applications en production, recueil de besoins clients, CI/CD et monitoring.",
     type: "experience" as const,
   },
   {
@@ -86,7 +86,94 @@ export const timeline = [
   },
 ];
 
-export const projects = [
+export type Project = {
+  slug: string;
+  title: string;
+  subtitle: string;
+  category: "pro" | "etude" | "personnel";
+  /** Left out when there is no single year to give. */
+  year?: string;
+  frame: string;
+  team: string;
+  learnings: string[];
+  /** Request path left → right, then what cuts across it. */
+  architecture?: {
+    flow: { title: string; items: string[] }[];
+    cross?: { title: string; items: string[] };
+  };
+  description: string;
+  tech: string[];
+  /** Without a screenshot (confidential work), a drawn cover stands in: see ProjectCover. */
+  image?: string;
+  /** Demo video, in public/videos. */
+  video?: string;
+  repo: string;
+  demo: string;
+  details: { context: string; features: string[]; role: string };
+};
+
+export const projects: Project[] = [
+  {
+    slug: "refonte-topo",
+    title: "Refonte applicative",
+    subtitle: "Projet d'entreprise en cours",
+    category: "pro",
+    year: "En cours",
+    frame: "Topo Marketing Group",
+    team: "En équipe",
+    learnings: [
+      "Cadrer un besoin avec l'équipe, de l'epic à la user story, avant d'écrire la première ligne de code",
+      "Se servir de l'IA pour accélérer le développement et les reviews, en gardant une relecture humaine",
+    ],
+    description: "Refonte menée en équipe agile chez Topo Marketing Group. J'y interviens du cadrage fonctionnel jusqu'à la relecture du code : epic shaping, user stories, refinement, développement assisté par IA et merge requests.",
+    tech: ["Agile", "User stories", "Développement assisté par IA", "Revue de code"],
+    repo: "",
+    demo: "",
+    details: {
+      context: "Refonte en cours chez Topo Marketing Group. L'enjeu côté équipe : transformer les besoins en lots de travail clairs, puis livrer un code relu et homogène.",
+      features: [
+        "Participation et animation de séances d'epic shaping",
+        "Création des user stories à partir des epics",
+        "Séances de refinement avec l'équipe",
+        "Développement assisté par IA, avec automatisation des reviews",
+        "Relecture des merge requests",
+      ],
+      role: "Développeur — je participe au cadrage des epics, je rédige des user stories, je développe et je relis le code de l'équipe.",
+    },
+  },
+  {
+    slug: "feedback-management",
+    title: "Plateforme de feedback management",
+    subtitle: "Application web d'entreprise",
+    category: "pro",
+    frame: "Topo Marketing Group",
+    team: "Réalisée de A à Z",
+    learnings: [
+      "Mener une application complète, de l'interface jusqu'à l'envoi des e-mails",
+      "Intégrer l'API d'un prestataire externe dans un parcours métier",
+    ],
+    architecture: {
+      flow: [
+        { title: "Interface", items: ["HTML / CSS"] },
+        { title: "Application", items: ["PHP"] },
+        { title: "Envoi", items: ["API du prestataire e-mail"] },
+        { title: "Destinataires", items: ["Questionnaire reçu par e-mail"] },
+      ],
+    },
+    description: "Plateforme de feedback management réalisée de A à Z en HTML, CSS et PHP : envoi de questionnaires par e-mail grâce à l'API d'un prestataire spécialisé.",
+    tech: ["PHP", "HTML", "CSS", "API e-mail"],
+    repo: "",
+    demo: "",
+    details: {
+      context: "Recueillir l'avis de personnes interrogées suppose de leur envoyer un questionnaire de façon fiable. La plateforme, développée chez Topo Marketing Group, prend en charge cet envoi.",
+      features: [
+        "Réalisation complète de l'application en HTML, CSS et PHP",
+        "Connexion à l'API d'un prestataire e-mail",
+        "Envoi de questionnaires par e-mail",
+      ],
+      role: "Développeur — réalisation de la plateforme de A à Z, de l'interface à la connexion avec le prestataire e-mail.",
+    },
+  },
   {
     slug: "microservice-collection",
     title: "MicroService Collection",
@@ -100,7 +187,6 @@ export const projects = [
       "Mettre en place une authentification OAuth2 / OIDC complète avec Keycloak derrière une API Gateway",
       "Industrialiser un projet : CI/CD avec tests de qualité et de sécurité, déploiement Kubernetes, monitoring",
     ],
-    // Built from the description / features above: request path left → right, then cross-cutting infra
     architecture: {
       flow: [
         { title: "Client", items: ["Front React"] },
@@ -317,7 +403,7 @@ export const projects = [
 ];
 
 /** Projects highlighted on the profile summary, in display order. */
-export const featuredProjects = ["microservice-collection", "ressources-relationnelles", "portfolio-v2"];
+export const featuredProjects = ["refonte-topo", "feedback-management", "microservice-collection"];
 
 /** Short online courses, shown after the degrees (which come from the timeline). */
 export const certifications = [
@@ -345,6 +431,7 @@ export const certifications = [
 
 export const projectCategories = [
   { value: "all", label: "Tous" },
+  { value: "pro", label: "Projets pro" },
   { value: "etude", label: "Projets d'étude" },
   { value: "personnel", label: "Projets perso" },
 ];

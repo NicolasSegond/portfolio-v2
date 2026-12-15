@@ -40,6 +40,8 @@ export const commandResponses: Record<string, { lines: Line[] }> = {
     { text: "", color: "" },
     { text: "🏢 Développeur Fullstack — Topo Marketing Group", color: "text-white/80" },
     { text: "   📍 Villeneuve-d'Ascq · 2023 — 2026 (3 ans, alternance)", color: "text-white/55" },
+    { text: "   ├── Refonte : epic shaping, user stories, refinement, reviews", color: "text-[#FACC15]/70" },
+    { text: "   ├── Plateforme de feedback management, de A à Z (PHP)", color: "text-[#FACC15]/70" },
     { text: "   ├── Création de Dynamic Reports (dashboards interactifs)", color: "text-[#FACC15]/70" },
     { text: "   ├── Maintenance et évolution d'applications en production", color: "text-[#FACC15]/70" },
     { text: "   ├── Architecture microservices (Kafka, RabbitMQ, Kong)", color: "text-[#FACC15]/70" },
