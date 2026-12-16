@@ -2,23 +2,23 @@
 
 import Image from "next/image";
 import { certifications, timeline } from "@/data/portfolio";
-import { Award, GraduationCap, X } from "lucide-react";
+import { Award, GraduationCap, Languages, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
 
 const filters = [
   { id: "all", label: "Tout", icon: "🏷️" },
   { id: "degrees", label: "Diplômes", icon: "🎓" },
-  { id: "courses", label: "Formations courtes", icon: "📜" },
+  { id: "courses", label: "Certifications", icon: "📜" },
 ] as const;
 
 type Filter = (typeof filters)[number]["id"];
-type Cert = (typeof certifications)[number];
+type Cert = { name: string; source: string; image: string };
 
 /** Degrees after the bac, highest first. */
 const degrees = timeline.filter((t) => t.level).reverse();
 
-/** Degrees first and large; short online courses below, as a complement. */
+/** Degrees first and large; certifications and short online courses below, as a complement. */
 export function CertifsApp() {
   const [filter, setFilter] = useState<Filter>("all");
   const [opened, setOpened] = useState<Cert | null>(null);
@@ -87,15 +87,23 @@ export function CertifsApp() {
             {filter !== "degrees" && (
               <section>
                 <h2 className="flex items-center gap-2 text-[15px] font-bold text-white/80 mb-2">
-                  <Award size={16} className="text-white/50" aria-hidden="true" /> Formations courtes complémentaires
+                  <Award size={16} className="text-white/50" aria-hidden="true" /> Certifications et formations courtes
                 </h2>
                 <ul className="grid sm:grid-cols-2 gap-2">
-                  {certifications.map((c) => (
+                  {certifications.map(({ image, ...c }) => !image ? (
+                    <li key={c.name} className="sm:col-span-2 flex items-center gap-3 p-3 rounded-lg bg-[#3B82F6]/10 border border-[#3B82F6]/25">
+                      <span className="w-14 h-10 rounded-md shrink-0 bg-[#3B82F6]/20 text-[#93C5FD] flex items-center justify-center"><Languages size={18} aria-hidden="true" /></span>
+                      <span className="min-w-0">
+                        <span className="block text-[14px] font-bold text-white">{c.name}</span>
+                        <span className="block text-[12px] text-white/65">{c.source}</span>
+                      </span>
+                    </li>
+                  ) : (
                     <li key={c.name}>
                       {/* Opens the full certificate */}
-                      <button onClick={() => setOpened(c)} className="w-full text-left flex items-center gap-3 p-2 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-colors">
+                      <button onClick={() => setOpened({ ...c, image })} className="w-full text-left flex items-center gap-3 p-2 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-colors">
                         <span className="relative w-14 h-10 rounded-md overflow-hidden shrink-0 bg-white">
-                          <Image src={c.image} alt="" fill className="object-contain" sizes="80px" />
+                          <Image src={image} alt="" fill className="object-contain" sizes="80px" />
                         </span>
                         <span className="min-w-0">
                           <span className="block text-[13px] font-semibold text-white/85 truncate">{c.name}</span>

@@ -26,7 +26,7 @@ export const personalInfo = {
 
 export const spokenLanguages = [
   { name: "Français", level: "Langue maternelle" },
-  { name: "Anglais", level: "Intermédiaire" },
+  { name: "Anglais", level: "B2 · TOEIC 845" },
   { name: "Espagnol", level: "Notions scolaires" },
 ];
 
@@ -357,8 +357,13 @@ export const projects: Project[] = [
 /** Projects highlighted on the profile summary, in display order. */
 export const featuredProjects = ["refonte-topo", "feedback-management", "microservice-collection"];
 
-/** Short online courses, shown after the degrees (which come from the timeline). */
-export const certifications = [
+/** Shown after the degrees (which come from the timeline). Without `image`, the certificate
+ *  can't be opened: the TOEIC report carries a birth date and an ID number. */
+export const certifications: { name: string; source: string; image?: string }[] = [
+  {
+    name: "TOEIC Listening & Reading : 845 / 990",
+    source: "Anglais niveau B2 · ETS Global, juin 2026",
+  },
   {
     name: "PHP et MySQL",
     source: "LinkedIn Learning",

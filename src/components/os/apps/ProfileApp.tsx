@@ -115,7 +115,7 @@ export function ProfileApp({ tab = "profil" }: { tab?: ProfileTab }) {
                       <MapPin size={12} aria-hidden="true" />{personalInfo.location} · {personalInfo.relocation} · {personalInfo.remote}
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.07] text-white/80 text-[12px] font-medium">
-                      <Languages size={12} aria-hidden="true" />Anglais intermédiaire
+                      <Languages size={12} aria-hidden="true" />Anglais B2 · TOEIC 845
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-4 flex-wrap justify-center sm:justify-start">

@@ -25,7 +25,7 @@ test("back restores the profile tab", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Compétences", exact: true }).click();
   await expect(page).toHaveURL("/competences");
-  await expect(page.getByText("Intermédiaire")).toBeVisible();
+  await expect(page.getByText("Notions scolaires")).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { level: 1, name: "Nicolas Segond" })).toBeVisible();

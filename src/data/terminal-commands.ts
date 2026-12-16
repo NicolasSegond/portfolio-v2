@@ -29,7 +29,7 @@ export const commandResponses: Record<string, { lines: Line[] }> = {
     { text: "│ 🎓 Bac+5 Mastère MAALSI @ CESI               │", color: "text-[#60A5FA]" },
     { text: "│ 🏢 3 ans @ Topo Marketing Group (en poste)    │", color: "text-[#FACC15]" },
     { text: "│ 📍 Lille · ouvert au remote                   │", color: "text-white/55" },
-    { text: "│ 🌍 Français · Anglais intermédiaire           │", color: "text-white/55" },
+    { text: "│ 🌍 Français · Anglais B2 (TOEIC 845)          │", color: "text-white/55" },
     { text: "│ 🟢 En poste · ouvert aux échanges             │", color: "text-[#4ADE80]" },
     { text: "│                                               │", color: "text-white/50" },
     { text: "│ \"Je conçois et développe des applications     │", color: "text-white/55" },
