@@ -6,8 +6,8 @@ export const personalInfo = {
   title: "Développeur Fullstack",
   /** One-line pitch shown first to recruiters. */
   headline: "Développeur Fullstack React / Symfony",
-  availability: "Disponible immédiatement",
-  contract: "CDI ou CDD",
+  availability: "En poste chez Topo",
+  contract: "Ouvert aux échanges",
   /** Where the job is wanted, not where home is. */
   location: "Lille",
   relocation: "Prêt à déménager",
@@ -17,7 +17,7 @@ export const personalInfo = {
   /** Years in a company (work-study at Topo), short internships not counted. */
   yearsExperience: 3,
   mainStack: ["React", "Symfony", "API Platform", "PHP", "JavaScript", "CI/CD"],
-  bio: "Je build des apps de A à Z — du design system au pipeline Kubernetes. 3 ans d'alternance en conditions réelles, un mastère en poche, et une obsession pour le code propre et les archis scalables.",
+  bio: "Je conçois et développe des applications web, du cadrage du besoin à la mise en production. 3 ans en entreprise, et un mastère en architecture logicielle.",
   email: "nicolassegond0@gmail.com",
   linkedin: "https://www.linkedin.com/in/nicolassegond/",
   github: "https://github.com/NicolasSegond",
@@ -36,7 +36,7 @@ export const skills = {
   "Backend": ["Symfony", "API Platform", "Node.js"],
   "Data": ["MySQL", "PostgreSQL", "MongoDB", "Kafka", "RabbitMQ"],
   "DevOps": ["Docker", "Kubernetes", "CI/CD", "WSL / Linux"],
-  "Infra & Auth": ["Traefik", "Kong", "Keycloak", "Ory Hydra"],
+  "Infra & Auth": ["Traefik", "Kong", "Keycloak", "Ory Hydra", "Ory Oathkeeper"],
   "Qualité": ["PHPUnit", "PHPStan"],
   "Monitoring": ["Prometheus", "Grafana"],
   "Outils": ["Git (Hub & Lab)", "WordPress", "Figma"],
@@ -81,10 +81,10 @@ export const timeline = [
     type: "formation" as const,
   },
   {
-    year: "2023 — 2026",
+    year: "2023 — aujourd'hui",
     title: "Développeur Fullstack — Topo Marketing Group",
     location: "Villeneuve-d'Ascq",
-    description: "Participation à la refonte (cadrage des epics, user stories, refinement, développement assisté par IA, relecture de merge requests), réalisation d'une plateforme de feedback management de A à Z, création de Dynamic Reports (dashboards interactifs), maintenance d'applications en production, recueil de besoins clients, CI/CD et monitoring.",
+    description: "En alternance, puis en CDD. Participation à la refonte (cadrage des epics, user stories, refinement, développement assisté par IA, relecture de merge requests), réalisation d'une plateforme de feedback management de A à Z, création de Dynamic Reports (dashboards interactifs), maintenance d'applications en production, recueil de besoins clients, CI/CD et monitoring.",
     type: "experience" as const,
   },
   {
@@ -110,6 +110,8 @@ export type Project = {
   /** Request path left → right, then what cuts across it. */
   architecture?: {
     flow: { title: string; items: string[] }[];
+    /** The blocks stand side by side: no arrow between them. */
+    independent?: boolean;
     cross?: { title: string; items: string[] };
   };
   description: string;
@@ -158,7 +160,7 @@ export const projects: Project[] = [
     subtitle: "Application web d'entreprise",
     category: "pro",
     frame: "Topo Marketing Group",
-    team: "Réalisée de A à Z",
+    team: "Seul, en 1 mois",
     learnings: [
       "Mener une application complète, de l'envoi du questionnaire jusqu'à la réponse aux avis",
       "Intégrer l'API d'un prestataire externe dans un parcours métier",
@@ -170,19 +172,20 @@ export const projects: Project[] = [
         { title: "Plateforme", items: ["Statistiques", "Réponse aux avis", "PHP, HTML / CSS"] },
       ],
     },
-    description: "Plateforme qui centralise les avis : envoi des questionnaires par e-mail, statistiques sur les retours et réponse aux avis sans quitter l'outil. Réalisée de A à Z en HTML, CSS et PHP.",
+    description: "Plus de 20 000 avis récoltés. Plateforme qui centralise les avis : envoi des questionnaires par e-mail, statistiques sur les retours et réponse aux avis sans quitter l'outil. Réalisée seul en 1 mois, en HTML, CSS et PHP.",
     tech: ["PHP", "HTML", "CSS", "API e-mail"],
     repo: "",
     demo: "",
     details: {
       context: "Une plateforme de feedback management sert à recueillir des avis, à les analyser et à y répondre. Celle-ci, développée chez Topo Marketing Group, réunit ces trois étapes au même endroit : le questionnaire part par e-mail, les retours alimentent des statistiques, et l'on répond aux avis directement depuis la plateforme.",
       features: [
+        "Plus de 20 000 avis récoltés",
         "Envoi de questionnaires par e-mail, via l'API d'un prestataire",
         "Statistiques sur les avis recueillis",
         "Réponse aux avis directement sur la plateforme",
-        "Réalisation complète de l'application en HTML, CSS et PHP",
+        "Réalisation complète de l'application en autonomie, en 1 mois",
       ],
-      role: "Développeur — réalisation de la plateforme de A à Z, de l'interface à la connexion avec le prestataire e-mail.",
+      role: "Développeur — réalisation de la plateforme seul, de A à Z et en 1 mois, de l'interface à la connexion avec le prestataire e-mail.",
     },
   },
   {
@@ -194,7 +197,7 @@ export const projects: Project[] = [
     frame: "Mastère MAALSI · CESI",
     team: "En groupe",
     learnings: [
-      "Découper une application en services autonomes qui ne communiquent que par événements (Kafka)",
+      "Concevoir un service autonome, avec sa base et ses événements (Kafka), sur un modèle réplicable",
       "Mettre en place une authentification OAuth2 / OIDC complète avec Keycloak derrière une API Gateway",
       "Industrialiser un projet : CI/CD avec tests de qualité et de sécurité, déploiement Kubernetes, monitoring",
     ],
@@ -202,7 +205,7 @@ export const projects: Project[] = [
       flow: [
         { title: "Client", items: ["Front React"] },
         { title: "Entrée & sécurité", items: ["API Gateway Traefik", "Keycloak (OAuth2 / OIDC)", "Ory Oathkeeper (JWT)"] },
-        { title: "Services", items: ["Symfony / API Platform", "1 base PostgreSQL par service"] },
+        { title: "Services", items: ["Articles (Symfony / API Platform)", "Base PostgreSQL dédiée"] },
         { title: "Événements", items: ["Apache Kafka", "aucun appel direct entre services"] },
       ],
       cross: { title: "Infra & qualité", items: ["Kubernetes (Kustomize)", "Prometheus · Grafana · AlertManager", "GitHub Actions · SonarCloud · OWASP ZAP · JMeter · Trivy"] },
@@ -214,7 +217,7 @@ export const projects: Project[] = [
     repo: "https://github.com/NicolasSegond/MicroService_Collection",
     demo: "",
     details: {
-      context: "Projet réalisé dans le cadre du Mastère MAALSI au CESI. Conception d'une marketplace avec des services découplés communiquant de manière asynchrone via Apache Kafka, chacun disposant de sa propre base PostgreSQL.",
+      context: "Projet réalisé dans le cadre du Mastère MAALSI au CESI. Le but de ce POC était de mettre en place une architecture microservices, pas une marketplace complète. Il contient un service métier, Articles, avec sa propre base PostgreSQL, synchronisé avec Keycloak par événements Kafka. D'autres services, par exemple Commandes ou Notifications, pourraient s'ajouter sur le même modèle.",
       features: [
         "Architecture event-driven avec Apache Kafka (aucun appel direct entre services)",
         "Déploiement Kubernetes via Kustomize (Minikube) : un pod supprimé est recréé automatiquement",
@@ -289,10 +292,10 @@ export const projects: Project[] = [
         { title: "Next.js", items: ["Rendu serveur React", "Route /api/github"] },
         { title: "Externe", items: ["API GitHub (stats, contributions)"] },
       ],
-      cross: { title: "Déploiement", items: ["Vercel", "Docker en local (hot reload)"] },
+      cross: { title: "Déploiement", items: ["Vercel", "Docker en local (hot reload)", "GitHub Actions · Playwright"] },
     },
     description: "Portfolio interactif reproduisant l'environnement macOS : fenêtres draggables, dock, terminal, animations fluides. Construit avec Next.js, Tailwind CSS et Framer Motion.",
-    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "Playwright", "CI/CD"],
     image: "/projects/portfolio-v2.webp",
     repo: "https://github.com/NicolasSegond/portfolio-v2",
     demo: `https://${siteAddress}`,
@@ -304,113 +307,49 @@ export const projects: Project[] = [
         "Terminal interactif avec commandes personnalisées",
         "Navigation façon Safari avec vue liste et vue détail des projets",
         "Design responsive (adaptation mobile automatique)",
-        "Déploiement Docker avec hot-reload",
+        "Tests de bout en bout Playwright (PC et mobile), lancés par GitHub Actions avec le lint et le build",
+        "Déploiement sur Vercel, Docker en local avec hot-reload",
       ],
       role: "Développeur fullstack — design, développement et déploiement du projet de A à Z.",
     },
   },
   {
-    slug: "gsb-extranet",
-    title: "GSB Extranet",
-    subtitle: "Application web de gestion de frais",
+    slug: "gsb",
+    title: "GSB",
+    subtitle: "Suite web, Android et bureau",
     category: "etude",
-    year: "2022",
+    year: "2022 — 2023",
     frame: "BTS SIO SLAM",
     team: "En groupe",
     learnings: [
-      "Structurer une application web en MVC avec Symfony",
+      "Structurer une application web en MVC avec Symfony, avec des droits et des écrans selon le rôle",
       "Modéliser un processus métier avec des états (créée, clôturée, validée, remboursée)",
-      "Adapter les droits et les écrans selon le rôle de l'utilisateur",
+      "Répondre à un même métier sur trois supports : web, Android (Java) et bureau (C# / .NET)",
     ],
     architecture: {
       flow: [
-        { title: "Interface", items: ["Bootstrap", "Rôles visiteur / comptable"] },
-        { title: "Application", items: ["PHP / Symfony (MVC)"] },
-        { title: "Données", items: ["MySQL"] },
+        { title: "Web", items: ["PHP / Symfony (MVC)", "Bootstrap", "MySQL"] },
+        { title: "Mobile", items: ["Android (Java)", "API REST", "SQLite (hors-ligne)"] },
+        { title: "Bureau", items: ["C# / .NET", "Windows Forms", "SQL Server"] },
       ],
+      independent: true,
     },
-    description: "Application complète pour la gestion des frais des visiteurs médicaux du laboratoire Galaxy Swiss Bourdin. Système d'authentification, CRUD des fiches de frais avec états, interface comptable.",
-    tech: ["PHP", "Symfony", "MySQL", "Bootstrap", "MVC"],
+    description: "Trois applications pour les visiteurs médicaux du laboratoire Galaxy Swiss Bourdin : un extranet de gestion des frais, une application Android utilisable hors-ligne et un client lourd pour les visites et les échantillons.",
+    tech: ["PHP", "Symfony", "Java", "C#", ".NET", "MySQL", "SQLite", "SQL Server", "Bootstrap", "API REST"],
     image: "/projects/photo-gsb.webp",
     repo: "",
     demo: "",
     details: {
-      context: "Projet réalisé durant le BTS SIO SLAM. Simulation d'un cas réel de gestion de frais pour un laboratoire pharmaceutique.",
+      context: "Projet réalisé durant le BTS SIO SLAM. Simulation d'un cas réel pour un laboratoire pharmaceutique, décliné sur le web, sur mobile et sur poste de travail.",
       features: [
-        "Authentification sécurisée avec gestion de rôles (visiteur, comptable)",
-        "CRUD complet des fiches de frais avec workflow d'états (créée, clôturée, validée, remboursée)",
-        "Interface dédiée comptable pour le traitement et la validation des demandes",
+        "Extranet web : fiches de frais avec workflow d'états, rôles visiteur et comptable",
+        "Application Android : saisie des frais en déplacement, synchronisée avec l'API REST",
+        "Client lourd C# / .NET : visiteurs, comptes-rendus de visite et suivi des échantillons",
+        "Mode hors-ligne sur mobile, avec stockage SQLite local",
+        "Interface comptable pour le traitement et la validation des demandes",
         "Gestion des frais forfaitisés et hors-forfait",
       ],
-      role: "Développeur fullstack — conception de la base de données, développement back-end en PHP/Symfony, intégration front-end Bootstrap.",
-    },
-  },
-  {
-    slug: "gsb-mobile",
-    title: "GSB Mobile",
-    subtitle: "Application Android",
-    category: "etude",
-    year: "2023",
-    frame: "BTS SIO SLAM",
-    team: "En groupe",
-    learnings: [
-      "Développer une application Android native en Java",
-      "Gérer un mode hors-ligne et la synchronisation avec une API REST",
-    ],
-    architecture: {
-      flow: [
-        { title: "Mobile", items: ["Application Android (Java)", "SQLite local (hors-ligne)"] },
-        { title: "Serveur", items: ["API REST GSB"] },
-      ],
-    },
-    description: "Version mobile permettant aux visiteurs médicaux de saisir leurs frais en déplacement. Synchronisation API REST, mode hors-ligne, Material Design.",
-    tech: ["Java", "Android Studio", "API REST", "SQLite"],
-    image: "/projects/gsbmobile.webp",
-    repo: "",
-    demo: "",
-    details: {
-      context: "Extension mobile du projet GSB, développée durant le BTS SIO SLAM pour permettre la saisie de frais en mobilité.",
-      features: [
-        "Saisie de frais en déplacement avec interface Material Design",
-        "Synchronisation avec l'API REST du serveur",
-        "Mode hors-ligne avec stockage SQLite local",
-        "Notification de statut des fiches de frais",
-      ],
-      role: "Développeur mobile — développement de l'application Android en Java, intégration de l'API REST.",
-    },
-  },
-  {
-    slug: "gsb-lourd",
-    title: "GSB Client Lourd",
-    subtitle: "Application de bureau",
-    category: "etude",
-    year: "2022",
-    frame: "BTS SIO SLAM",
-    team: "En groupe",
-    learnings: [
-      "Développer une application de bureau en C# / .NET",
-      "Relier une interface Windows Forms à une base SQL Server",
-    ],
-    architecture: {
-      flow: [
-        { title: "Application de bureau", items: ["C# / .NET", "Windows Forms"] },
-        { title: "Données", items: ["SQL Server"] },
-      ],
-    },
-    description: "Application desktop pour la gestion des visiteurs médicaux, comptes-rendus de visite et suivi des échantillons.",
-    tech: ["C#", ".NET", "Windows Forms", "SQL Server"],
-    image: "/projects/GSBLourd.webp",
-    repo: "",
-    demo: "",
-    details: {
-      context: "Application desktop développée durant le BTS SIO SLAM pour la gestion interne du laboratoire GSB.",
-      features: [
-        "Gestion des visiteurs médicaux et de leurs secteurs",
-        "Saisie et consultation des comptes-rendus de visite",
-        "Suivi des échantillons distribués",
-        "Interface Windows Forms connectée à SQL Server",
-      ],
-      role: "Développeur — conception et développement de l'application en C#/.NET.",
+      role: "Développeur fullstack — base de données et back-end PHP/Symfony de l'extranet, application Android en Java et application de bureau en C#/.NET.",
     },
   },
 ];
@@ -421,11 +360,6 @@ export const featuredProjects = ["refonte-topo", "feedback-management", "microse
 /** Short online courses, shown after the degrees (which come from the timeline). */
 export const certifications = [
   {
-    name: "HTML5",
-    source: "LinkedIn Learning",
-    image: "/certifications/html5.webp",
-  },
-  {
     name: "PHP et MySQL",
     source: "LinkedIn Learning",
     image: "/certifications/php-mysql.webp",
@@ -434,11 +368,6 @@ export const certifications = [
     name: "Fondements du graphisme",
     source: "LinkedIn Learning",
     image: "/certifications/graphisme.webp",
-  },
-  {
-    name: "Pix",
-    source: "Pix.fr",
-    image: "/certifications/pix.webp",
   },
 ];
 

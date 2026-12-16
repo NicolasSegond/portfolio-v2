@@ -160,7 +160,7 @@ export function ProjectDetail({ project }: { project: Project }) {
               <ol className="flex flex-col sm:flex-row sm:items-stretch gap-2">
                 {arch.flow.map((step, i) => (
                   <li key={step.title} className="contents">
-                    {i > 0 && (
+                    {i > 0 && !arch.independent && (
                       <span aria-hidden="true" className="self-center text-white/35 sm:rotate-0 rotate-90">
                         <ArrowRight size={18} />
                       </span>

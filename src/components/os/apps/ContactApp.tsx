@@ -118,7 +118,7 @@ export function ContactApp() {
               </div>
               <div className="bg-[#2a2a40] rounded-2xl rounded-tl-sm px-4 py-2.5">
                 <p className="text-[13px] text-white/75 leading-relaxed">
-                  Je suis développeur fullstack avec 3 ans d&apos;alternance chez Topo Marketing Group. J&apos;ai travaillé sur une refonte applicative, une plateforme de feedback management, des Dynamic Reports, du CI/CD...
+                  Je suis développeur fullstack chez Topo Marketing Group, où j&apos;ai d&apos;abord passé 3 ans en alternance. J&apos;ai travaillé sur une refonte applicative, une plateforme de feedback management, des Dynamic Reports, du CI/CD...
                 </p>
               </div>
               <div className="bg-[#2a2a40] rounded-2xl rounded-tl-sm px-4 py-2.5">

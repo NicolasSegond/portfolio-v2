@@ -165,7 +165,7 @@ export function ProfileApp({ tab = "profil" }: { tab?: ProfileTab }) {
                         {t.level ? (
                           <span className="text-[12px] font-bold px-2 py-0.5 rounded-md bg-[#3B82F6]/20 text-[#93C5FD]">{t.level}</span>
                         ) : (
-                          <span className="text-[12px] font-bold px-2 py-0.5 rounded-md bg-[#F97316]/20 text-[#FDBA74]">{personalInfo.yearsExperience} ans · Alternance</span>
+                          <span className="text-[12px] font-bold px-2 py-0.5 rounded-md bg-[#F97316]/20 text-[#FDBA74]">{personalInfo.yearsExperience} ans · Alternance puis CDD</span>
                         )}
                         <span className="text-[13px] text-white/60">{t.location.split(" — ")[0]}</span>
                       </div>

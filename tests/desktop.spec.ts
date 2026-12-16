@@ -82,3 +82,10 @@ test("the terminal finishes its intro, then answers commands", async ({ page }) 
   await input.press("Enter");
   await expect(page.getByText(/Au quotidien/)).toBeVisible();
 });
+
+test("the old GSB links lead to the single GSB page", async ({ page }) => {
+  for (const slug of ["gsb-extranet", "gsb-mobile", "gsb-lourd"]) {
+    await page.goto(`/projets/${slug}`);
+    await expect(page).toHaveURL(/\/projets\/gsb$/);
+  }
+});
