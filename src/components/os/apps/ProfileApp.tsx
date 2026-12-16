@@ -115,7 +115,7 @@ export function ProfileApp({ tab = "profil" }: { tab?: ProfileTab }) {
                       <MapPin size={12} aria-hidden="true" />{personalInfo.location} · {personalInfo.relocation} · {personalInfo.remote}
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.07] text-white/80 text-[12px] font-medium">
-                      <Languages size={12} aria-hidden="true" />Anglais intermédiaire
+                      <Languages size={12} aria-hidden="true" />Anglais B2 · TOEIC 845
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-4 flex-wrap justify-center sm:justify-start">
@@ -165,7 +165,7 @@ export function ProfileApp({ tab = "profil" }: { tab?: ProfileTab }) {
                         {t.level ? (
                           <span className="text-[12px] font-bold px-2 py-0.5 rounded-md bg-[#3B82F6]/20 text-[#93C5FD]">{t.level}</span>
                         ) : (
-                          <span className="text-[12px] font-bold px-2 py-0.5 rounded-md bg-[#F97316]/20 text-[#FDBA74]">{personalInfo.yearsExperience} ans · Alternance</span>
+                          <span className="text-[12px] font-bold px-2 py-0.5 rounded-md bg-[#F97316]/20 text-[#FDBA74]">{personalInfo.yearsExperience} ans · Alternance puis CDD</span>
                         )}
                         <span className="text-[13px] text-white/60">{t.location.split(" — ")[0]}</span>
                       </div>

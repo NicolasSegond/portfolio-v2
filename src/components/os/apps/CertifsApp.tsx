@@ -1,15 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { certifications, timeline } from "@/data/portfolio";
-import { Award, GraduationCap, X } from "lucide-react";
+import { certifications, timeline, toeic } from "@/data/portfolio";
+import { Award, BookOpen, GraduationCap, Headphones, Languages, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useContainerWidth } from "@/components/os/useContainerWidth";
 
 const filters = [
   { id: "all", label: "Tout", icon: "🏷️" },
   { id: "degrees", label: "Diplômes", icon: "🎓" },
-  { id: "courses", label: "Formations courtes", icon: "📜" },
+  { id: "courses", label: "Certifications", icon: "📜" },
 ] as const;
 
 type Filter = (typeof filters)[number]["id"];
@@ -18,7 +18,7 @@ type Cert = (typeof certifications)[number];
 /** Degrees after the bac, highest first. */
 const degrees = timeline.filter((t) => t.level).reverse();
 
-/** Degrees first and large; short online courses below, as a complement. */
+/** Degrees first and large, then the TOEIC score; short online courses below, as a complement. */
 export function CertifsApp() {
   const [filter, setFilter] = useState<Filter>("all");
   const [opened, setOpened] = useState<Cert | null>(null);
@@ -69,20 +69,24 @@ export function CertifsApp() {
                 <h2 className="flex items-center gap-2 text-[18px] font-bold text-white mb-3">
                   <GraduationCap size={18} className="text-[#60A5FA]" aria-hidden="true" /> Diplômes
                 </h2>
-                <ul className="space-y-3">
-                  {degrees.map((d) => (
-                    <li key={d.title} className="flex gap-4 p-4 rounded-2xl bg-[#232338] border border-white/[0.06]">
+                {/* Highest degree on its own row, the others side by side when there is room, without
+                    their description (it is in Parcours): the TOEIC card then shows without scrolling */}
+                <ul className={`grid gap-3 ${compact ? "" : "grid-cols-2"}`}>
+                  {degrees.map((d, i) => (
+                    <li key={d.title} className={`${i === 0 && !compact ? "col-span-2" : ""} flex gap-4 p-4 rounded-2xl bg-[#232338] border border-white/[0.06]`}>
                       <span className="shrink-0 w-[68px] h-[68px] rounded-xl bg-gradient-to-br from-[#3B82F6] to-[#7C3AED] text-white text-[15px] font-black flex items-center justify-center">{d.level}</span>
                       <div className="min-w-0">
                         <h3 className="text-[16px] font-bold text-white leading-snug">{d.title}</h3>
                         <p className="text-[12px] text-white/60 mt-0.5">{d.year} · {d.location}</p>
-                        <p className="text-[13px] text-white/70 leading-relaxed mt-1.5">{d.description}</p>
+                        {(i === 0 || compact) && <p className="text-[13px] text-white/70 leading-relaxed mt-1.5">{d.description}</p>}
                       </div>
                     </li>
                   ))}
                 </ul>
               </section>
             )}
+
+            {filter !== "degrees" && <ToeicCard compact={compact} />}
 
             {filter !== "degrees" && (
               <section>
@@ -113,6 +117,68 @@ export function CertifsApp() {
 
       {opened && <CertViewer cert={opened} onClose={() => setOpened(null)} />}
     </div>
+  );
+}
+
+const cefrLevels = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const partIcons = [Headphones, BookOpen];
+
+/** The TOEIC result as a score card: gauge, detail by part, place on the European scale. */
+function ToeicCard({ compact }: { compact: boolean }) {
+  const reached = cefrLevels.indexOf(toeic.level);
+  return (
+    <section>
+      <h2 className="flex items-center gap-2 text-[18px] font-bold text-white mb-3">
+        <Languages size={18} className="text-[#22D3EE]" aria-hidden="true" /> Anglais certifié
+      </h2>
+      <div className={`relative overflow-hidden rounded-2xl border border-[#22D3EE]/25 bg-gradient-to-br from-[#0C4A6E]/70 via-[#1E1B4B] to-[#4C1D95]/60 p-5 flex gap-6 ${compact ? "flex-col items-center" : "items-center"}`}>
+        {/* Gauge: the score is also the text in its center */}
+        <div className="relative shrink-0 w-[132px] h-[132px]">
+          <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90" aria-hidden="true">
+            <defs>
+              <linearGradient id="toeic-gauge" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#22D3EE" /><stop offset="1" stopColor="#A78BFA" />
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="white" strokeOpacity="0.1" strokeWidth="10" />
+            <circle cx="60" cy="60" r="52" fill="none" stroke="url(#toeic-gauge)" strokeWidth="10" strokeLinecap="round" pathLength={toeic.max} strokeDasharray={`${toeic.score} ${toeic.max}`} className="score-gauge" />
+          </svg>
+          <p className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-[34px] leading-none font-black text-white tabular-nums">{toeic.score}</span>
+            <span className="text-[12px] font-semibold text-white/65 mt-1">/ {toeic.max}</span>
+          </p>
+        </div>
+
+        <div className="min-w-0 flex-1 w-full">
+          <h3 className="text-[17px] font-bold text-white leading-snug">TOEIC Listening &amp; Reading</h3>
+          <p className="text-[12px] text-white/65 mt-0.5">Passé en {toeic.date} · valable jusqu&apos;en {toeic.validUntil}</p>
+
+          <dl className="mt-3 space-y-2.5">
+            {toeic.parts.map((p, i) => {
+              const Icon = partIcons[i];
+              return (
+                <div key={p.label}>
+                  <div className="flex items-center gap-1.5 text-[12px]">
+                    <Icon size={13} className="text-[#67E8F9]" aria-hidden="true" />
+                    <dt className="text-white/80">{p.label}</dt>
+                    <dd className="ml-auto font-semibold text-white tabular-nums">{p.score} <span className="text-white/60 font-normal">/ {p.max}</span></dd>
+                  </div>
+                  <div aria-hidden="true" className="mt-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                    <div className="score-bar h-full rounded-full bg-gradient-to-r from-[#22D3EE] to-[#A78BFA]" style={{ width: `${(p.score / p.max) * 100}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </dl>
+
+          <div role="img" aria-label={`Niveau européen : ${toeic.level}`} className="mt-4 flex gap-1">
+            {cefrLevels.map((l, i) => (
+              <span key={l} className={`flex-1 text-center text-[11px] font-bold py-1 rounded-md ${i === reached ? "bg-[#22D3EE] text-[#0f172a]" : i < reached ? "bg-[#22D3EE]/20 text-[#A5F3FC]" : "bg-white/[0.06] text-white/50"}`}>{l}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 

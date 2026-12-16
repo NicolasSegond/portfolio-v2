@@ -30,7 +30,7 @@ const initLines = [
   { text: "drwxr-xr-x  monitoring/  Prometheus Grafana", color: "text-[#22D3EE]" },
   { text: "", color: "" },
   { text: "nicolas@macbook ~ % echo $STATUS", color: "text-white/80" },
-  { text: "🟢 Disponible immédiatement — CDI ou CDD · Lille / remote", color: "text-[#4ADE80]" },
+  { text: "🟢 En poste chez Topo — ouvert aux échanges · Lille / remote", color: "text-[#4ADE80]" },
   { text: "", color: "" },
   { text: "nicolas@macbook ~ % neofetch", color: "text-white/80" },
   { text: "                    OS: macOS Portfolio 1.0", color: "text-[#EC4899]" },

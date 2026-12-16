@@ -25,7 +25,7 @@ test("back restores the profile tab", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Compétences", exact: true }).click();
   await expect(page).toHaveURL("/competences");
-  await expect(page.getByText("Intermédiaire")).toBeVisible();
+  await expect(page.getByText("Notions scolaires")).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { level: 1, name: "Nicolas Segond" })).toBeVisible();
@@ -81,4 +81,11 @@ test("the terminal finishes its intro, then answers commands", async ({ page }) 
   await input.fill("skills");
   await input.press("Enter");
   await expect(page.getByText(/Au quotidien/)).toBeVisible();
+});
+
+test("the old GSB links lead to the single GSB page", async ({ page }) => {
+  for (const slug of ["gsb-extranet", "gsb-mobile", "gsb-lourd"]) {
+    await page.goto(`/projets/${slug}`);
+    await expect(page).toHaveURL(/\/projets\/gsb$/);
+  }
 });
