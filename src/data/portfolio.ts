@@ -357,13 +357,22 @@ export const projects: Project[] = [
 /** Projects highlighted on the profile summary, in display order. */
 export const featuredProjects = ["refonte-topo", "feedback-management", "microservice-collection"];
 
-/** Shown after the degrees (which come from the timeline). Without `image`, the certificate
- *  can't be opened: the TOEIC report carries a birth date and an ID number. */
-export const certifications: { name: string; source: string; image?: string }[] = [
-  {
-    name: "TOEIC Listening & Reading : 845 / 990",
-    source: "Anglais niveau B2 · ETS Global, juin 2026",
-  },
+/** English test, drawn as a score card. The official report is not published: it carries
+ *  a birth date and an ID number. */
+export const toeic = {
+  score: 845,
+  max: 990,
+  level: "B2",
+  date: "juin 2026",
+  validUntil: "juin 2028",
+  parts: [
+    { label: "Compréhension orale", score: 445, max: 495 },
+    { label: "Compréhension écrite", score: 400, max: 495 },
+  ],
+};
+
+/** Short online courses, shown after the degrees (which come from the timeline). */
+export const certifications = [
   {
     name: "PHP et MySQL",
     source: "LinkedIn Learning",

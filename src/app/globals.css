@@ -92,3 +92,11 @@ html.lite .group:hover .group-hover\:scale-105 { scale: none !important; transfo
 
 .dock-icon { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); }
 html.lite .dock-icon { filter: none; }
+
+/* TOEIC card: gauge and bars fill up when the card appears (final state without animation) */
+@keyframes score-gauge { from { stroke-dasharray: 0 990; } }
+@keyframes score-bar { from { width: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .score-gauge { animation: score-gauge 1.2s ease-out; }
+  .score-bar { animation: score-bar 1.2s ease-out; }
+}
